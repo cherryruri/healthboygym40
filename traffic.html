@@ -6,10 +6,10 @@
   <meta name="robots" content="noindex">
   <title>방문 통계 | 헬스보이짐</title>
   <link rel="stylesheet" href="site-header.css?v=verified-admin-menu">
-  <link rel="stylesheet" href="traffic.css?v=point-value">
+  <link rel="stylesheet" href="traffic.css?v=popup-history">
   <script defer src="site-header.js?v=20261112-talk"></script>
   <script defer src="site-menu.js?v=popup-manager"></script>
-  <script type="module" src="traffic.js?v=point-value"></script>
+  <script type="module" src="traffic.js?v=popup-history"></script>
 </head>
 <body class="loaded">
 <header id="site-header">
@@ -36,6 +36,7 @@
   <h1>방문 통계</h1>
   <p id="access" role="status">관리자 권한 확인 중…</p>
   <section id="dashboard" hidden>
+    <div class="traffic-history-tabs" role="group" aria-label="팝업 통계 목록"><button type="button" data-popup-view="active" aria-pressed="true">방문 · 현재 팝업</button><button type="button" data-popup-view="history" aria-pressed="false">지난 팝업 히스토리</button><a id="manage-popup-history" href="popup-manager.html?history=1" hidden>히스토리 수정·삭제</a></div>
     <div class="traffic-controls">
       <div class="traffic-modes" role="group" aria-label="집계 단위">
         <button type="button" data-mode="hour" aria-pressed="false">시간대별</button>

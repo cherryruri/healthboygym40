@@ -140,3 +140,21 @@ html body[data-board="free"] .board-menu-panel { display: contents; }
   .desktop-board[data-board="infoboard"] .board-menu-edit { grid-template-columns: 1fr 1fr; }
   .desktop-board[data-board="infoboard"] .board-menu-edit input { grid-column: 1 / -1; }
 }
+
+/* Menu editing and navigation share the same restrained black-and-white palette. */
+.board-category-manager .board-custom-categories li{display:block;padding:12px 0;border-bottom:1px solid #e8e8e8;margin:0}
+.board-category-manager .board-menu-tools{display:flex;align-items:center;gap:6px;margin-top:8px}
+.board-category-manager .board-menu-tools button{width:34px;min-height:34px;padding:4px;border-radius:8px;background:#f5f5f3}
+.board-category-manager .board-menu-tools button:disabled{opacity:.3;cursor:default}
+.board-category-manager .board-menu-tools label{display:flex;align-items:center;gap:6px;margin-left:auto;font-size:12px;color:#626262}
+.board-category-manager .board-menu-tools input{width:15px;height:15px;margin:0;accent-color:#171717}
+.board-category-manager .board-menu-edit input{min-height:38px;border-radius:8px;background:#fafaf8}
+.board-menu-divider{align-self:stretch;display:block;flex:0 0 1px;background:#d7d7d2;width:1px;margin:8px 6px}
+@media(min-width:769px){
+ .desktop-board[data-board="infoboard"] .board-menu-panel{background:#fafaf7;border-radius:20px;border-color:#e6e6df;padding:18px 14px;box-shadow:0 4px 18px #00000004}
+ .desktop-board[data-board="infoboard"] .board-menu-heading{font-size:12px;letter-spacing:.04em;color:#74746d;padding:0 12px;margin-bottom:12px}
+ html body.desktop-board[data-board="infoboard"] .board-menu-panel #boardCategoryBar button[data-category]{font-size:15px;font-weight:600;min-height:48px;border-radius:11px!important;padding:12px 14px!important;background:transparent!important;color:#42423c}
+ html body.desktop-board[data-board="infoboard"] .board-menu-panel #boardCategoryBar button.active[data-category]{background:#191919!important;color:#fff!important;border-color:#191919!important;box-shadow:0 3px 8px #00000012}
+ html body.desktop-board[data-board="infoboard"] .board-menu-panel #boardCategoryBar button[data-category]::after{display:none}
+ .desktop-board[data-board="infoboard"] .board-menu-divider{height:1px;width:auto;flex:0 0 1px;margin:10px 8px}
+}

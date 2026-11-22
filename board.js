@@ -19,7 +19,7 @@ import {
   where
 } from "https://www.gstatic.com/firebasejs/11.7.3/firebase-firestore.js";
 
-import { changeBoardCategory, isCustomCategory, loadBoardCategories } from "./board-categories.js?v=menu-editor";
+import { changeBoardCategory, isCustomCategory, loadBoardCategories } from "./board-categories.js?v=menu-order";
 
 const firebaseConfig = {
   apiKey: "AIzaSyC6fYLWkH9oSr7f-H4QNHUuN7Y2bFOvgQ8",
@@ -220,6 +220,8 @@ function getMeta(){
   const defaults = meta.categories.map(([id,label])=>({id,label}));
   const menus = defaults.map(item=>settings.find(saved=>saved.id === item.id) || item);
   menus.push(...settings.filter(item=>isCustomCategory(item.id)));
+  const positions = new Map(menus.map((item,index)=>[item.id,index]));
+  menus.sort((a,b)=>(a.order ?? positions.get(a.id)) - (b.order ?? positions.get(b.id)));
   return {...meta, menus, categories:menus.filter(item=>!item.archived).map(({id,label})=>[id,label])};
 }
 
@@ -426,6 +428,7 @@ function updateCategoryBar(){
   bar.classList.remove("is-grouped");
   bar.innerHTML = meta.categories
     .map(([value, label])=>`
+      ${meta.menus?.find(item=>item.id === value)?.dividerBefore ? '<span class="board-menu-divider" role="separator"></span>' : ""}
       <button type="button" class="${currentCategory === value ? "active" : ""}" data-category="${value}">
         ${escapeHTML(label)}
       </button>
@@ -452,7 +455,7 @@ function updateCategoryManager(bar){
     categoryManager.className = "board-category-manager";
     categoryManager.innerHTML = `
       <summary>게시판 메뉴 설정</summary>
-      <p class="board-menu-help">이름을 바꾸거나 메뉴를 숨길 수 있습니다. 기존 글은 보관됩니다.</p>
+      <p class="board-menu-help">위아래 화살표로 순서를 바꾸고, 메뉴 위에 구분선을 넣어 정리하세요.</p>
       <form class="board-category-add">
         <label>새 메뉴 이름 <input name="label" maxlength="24" required></label>
         <button type="submit">메뉴 추가</button>
@@ -483,7 +486,8 @@ function updateCategoryManager(bar){
   categoryManager.hidden = false;
   const list = categoryManager.querySelector("ul");
   list.replaceChildren();
-  for(const item of getMeta().menus){
+  const menuItems = getMeta().menus;
+  for(const [index, item] of menuItems.entries()){
     const row = document.createElement("li");
     const form = document.createElement("form");
     form.className = "board-menu-edit";
@@ -506,7 +510,7 @@ function updateCategoryManager(bar){
            items.some(category=>category.id !== item.id && category.label === label && !category.archived)){
           throw new Error("이미 사용 중인 메뉴 이름입니다.");
         }
-        return [...items.filter(category=>category.id !== item.id), {...(items.find(category=>category.id === item.id) || item),label}];
+        return items.map(category=>category.id === item.id ? {...category,label} : category);
       }, "메뉴 이름을 수정했어요.");
     });
     const remove = document.createElement("button");
@@ -522,11 +526,40 @@ function updateCategoryManager(bar){
         if(item.archived && getMeta().categories.some(([id,label])=>id !== item.id && label === latest.label)){
           throw new Error("같은 이름의 메뉴가 있어요. 이름을 수정한 후 복원해 주세요.");
         }
-        return [...items.filter(category=>category.id !== item.id), {...latest,archived:!item.archived}];
+        return items.map(category=>category.id === item.id ? {...latest,archived:!item.archived} : category);
       }, item.archived ? "메뉴를 복원했어요." : "메뉴를 삭제했어요.");
     });
     form.append(name, save, remove);
-    row.append(form);
+    const tools = document.createElement("div");
+    tools.className = "board-menu-tools";
+    for(const [offset, text] of [[-1,"↑"],[1,"↓"]]){
+      const move = document.createElement("button");
+      move.type = "button";
+      move.textContent = text;
+      move.disabled = index + offset < 0 || index + offset >= menuItems.length;
+      move.setAttribute("aria-label", item.label + (offset < 0 ? " 위로 이동" : " 아래로 이동"));
+      move.addEventListener("click", ()=>{
+        void saveCategoryChange(scope, items=>{
+          const position = items.findIndex(category=>category.id === item.id);
+          const target = position + offset;
+          if(position < 0 || target < 0 || target >= items.length) return items;
+          [items[position], items[target]] = [items[target], items[position]];
+          return items;
+        }, "메뉴 순서를 변경했어요.");
+      });
+      tools.append(move);
+    }
+    const dividerLabel = document.createElement("label");
+    const divider = document.createElement("input");
+    divider.type = "checkbox";
+    divider.checked = Boolean(item.dividerBefore);
+    divider.addEventListener("change", ()=>{
+      const enabled = divider.checked;
+      void saveCategoryChange(scope, items=>items.map(category=>category.id === item.id ? {...category,dividerBefore:enabled} : category), enabled ? "구분선을 추가했어요." : "구분선을 제거했어요.");
+    });
+    dividerLabel.append(divider, "위에 구분선");
+    tools.append(dividerLabel);
+    row.append(form, tools);
     list.append(row);
   }
 }
@@ -537,7 +570,14 @@ async function saveCategoryChange(scope, change, message, onSaved){
   const controls = [...categoryManager.querySelectorAll("input,button")];
   controls.forEach(control=>{control.disabled = true;});
   try{
-    boardCategories[scope] = await changeBoardCategory(db, scope, change);
+    const defaults = boardMeta[currentBoard].categories.map(([id,label])=>({id,label}));
+    boardCategories[scope] = await changeBoardCategory(db, scope, saved=>{
+      const items = defaults.map(item=>saved.find(category=>category.id === item.id) || item);
+      items.push(...saved.filter(item=>isCustomCategory(item.id)));
+      const initialOrder = new Map(items.map((item,index)=>[item.id,index]));
+      items.sort((a,b)=>(a.order ?? initialOrder.get(a.id)) - (b.order ?? initialOrder.get(b.id)));
+      return change(items).map((item,order)=>({...item,order}));
+    });
     onSaved?.();
     currentPage = 1;
     updateCategoryBar();

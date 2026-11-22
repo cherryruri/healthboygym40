@@ -2,7 +2,7 @@ import { collection, getDocsFromServer, query, where } from "https://www.gstatic
 import { authReady, db } from "./firebase-index.js?v=verified-admin-menu";
 import { todayInSeoul } from "./site-traffic.js?v=verified-admin-menu";
 
-import { loadPromotions } from "./promotions.js";
+import { loadPromotions } from "./promotions.js?v=popup-history";
 
 const dashboard = document.querySelector("#dashboard");
 const access = document.querySelector("#access");
@@ -12,10 +12,14 @@ const next = document.querySelector("#next");
 const period = document.querySelector("#period");
 const modes = document.querySelector(".traffic-modes");
 
-const metrics = [
-  ["visit", "사이트 방문"],
-  ["new-member", "신규 회원 할인 팝업 클릭", "home-new-member-november-2026.jpg?v=2"]
-];
+let metrics = [["visit", "사이트 방문"]];
+let promotions = [];
+let popupView = new URLSearchParams(location.search).get("history") === "1" ? "history" : "active";
+const popupViews = document.querySelector(".traffic-history-tabs");
+function selectPopupMetrics() {
+  metrics = [["visit", "사이트 방문"], ...promotions.filter(popup => Boolean(popup.archived) === (popupView === "history"))
+    .map(popup => [popup.id, popup.title + " 팝업 클릭", popup.image])];
+}
 
 const seoulOffset = 9 * 60 * 60 * 1000;
 const number = new Intl.NumberFormat("ko-KR");
@@ -304,13 +308,23 @@ async function refresh() {
 const { verifiedAdmin } = await authReady;
 if (verifiedAdmin) {
   try {
-    for (const popup of await loadPromotions()) {
-      metrics.push([popup.id, popup.title + " 팝업 클릭" + (popup.archived ? " (종료)" : ""), popup.image]);
-    }
+    promotions = await loadPromotions();
+    selectPopupMetrics();
   } catch {
     access.textContent = "팝업 목록을 불러오지 못했습니다. 새로고침해 주세요.";
     throw new Error("Unable to load promotion metrics");
   }
+  popupViews.querySelectorAll("button").forEach(item => item.setAttribute("aria-pressed", String(item.dataset.popupView === popupView)));
+  document.querySelector("#manage-popup-history").hidden = popupView !== "history";
+  popupViews.addEventListener("click", event => {
+    const button = event.target.closest("[data-popup-view]");
+    if (!button || button.dataset.popupView === popupView) return;
+    popupView = button.dataset.popupView;
+    popupViews.querySelectorAll("button").forEach(item => item.setAttribute("aria-pressed", String(item === button)));
+    document.querySelector("#manage-popup-history").hidden = popupView !== "history";
+    selectPopupMetrics();
+    void refresh();
+  });
   access.hidden = true;
   dashboard.hidden = false;
   cursor = periodStart(mode, new Date(todayInSeoul() + "T00:00:00Z"));

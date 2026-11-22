@@ -2,6 +2,8 @@ import { collection, getDocs } from "https://www.gstatic.com/firebasejs/11.7.3/f
 import { db } from "./firebase-index.js?v=verified-admin-menu";
 
 const defaults = [
+  { id: "new-member", title: "신규 회원 15% 할인", image: "home-new-member-november-2026.jpg?v=2", theme: "", archived: true,
+    url: "https://m.booking.naver.com/booking/6/bizes/593585/items/6533348" },
   { id: "pilates", title: "필라테스 체험", image: "home-pilates-trial.jpg", theme: "pilates",
     url: "https://m.booking.naver.com/booking/6/bizes/593585/items/6528116?area=pll&lang=ko&startDate=2026-11-12&theme=place" },
   { id: "exam-discount", title: "수험생 할인", image: "home-exam-discount.png", theme: "exam",
@@ -20,11 +22,11 @@ export function bookingUrl(value) {
 
 export async function loadPromotions() {
   const snapshot = await getDocs(promotionCollection);
-  const promotions = new Map(defaults.map(promotion => [promotion.id, { ...promotion, archived: false }]));
+  const promotions = new Map(defaults.map(promotion => [promotion.id, { archived: false, ...promotion }]));
   const entries = snapshot.docs.sort((a, b) => a.id.localeCompare(b.id));
   for (const item of entries) {
     const data = item.data();
     promotions.set(item.id, { ...data, id: item.id, url: bookingUrl(data.url) });
   }
-  return [...promotions.values()];
+  return [...promotions.values()].filter(popup => !popup.historyHidden);
 }

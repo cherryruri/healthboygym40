@@ -1,6 +1,6 @@
 import { doc, setDoc } from "https://www.gstatic.com/firebasejs/11.7.3/firebase-firestore.js";
 import { authReady } from "./firebase-index.js?v=verified-admin-menu";
-import { bookingUrl, loadPromotions, promotionCollection } from "./promotions.js";
+import { bookingUrl, loadPromotions, promotionCollection } from "./promotions.js?v=popup-history";
 
 const access = document.querySelector("#access");
 const manager = document.querySelector("#manager");
@@ -12,6 +12,16 @@ const preview = document.querySelector("#popup-preview");
 const list = document.querySelector("#popup-list");
 const status = document.querySelector("#manager-status");
 const cancel = document.querySelector("#cancel-edit");
+const historyView = new URLSearchParams(location.search).get("history") === "1";
+document.querySelectorAll(".popup-view-tabs a").forEach(link => {
+  const selected = link.href.includes("history=1") === historyView;
+  if (selected) link.setAttribute("aria-current", "page");
+});
+if (historyView) {
+  document.querySelector("h1").textContent = "지난 팝업 히스토리";
+  document.querySelector("#published-title").textContent = "종료된 팝업";
+  document.querySelector('a[href="traffic.html"]').href = "traffic.html?history=1";
+}
 let editing = null;
 let previewUrl;
 
@@ -30,7 +40,8 @@ function resetForm(popup = null) {
   url.value = popup?.url ?? "";
   file.required = !popup;
   cancel.hidden = !popup;
-  document.querySelector("#form-title").textContent = popup ? "팝업 수정" : "팝업 추가";
+  document.querySelector("#form-title").textContent = popup ? "팝업 수정" : historyView ? "히스토리에서 수정할 팝업을 선택하세요" : "팝업 추가";
+  form.hidden = historyView && !popup;
   showPreview(popup?.image);
 }
 
@@ -66,9 +77,9 @@ async function encodeImage(upload) {
 }
 
 async function refresh() {
-  const active = (await loadPromotions()).filter(popup => !popup.archived);
+  const active = (await loadPromotions()).filter(popup => Boolean(popup.archived) === historyView);
   list.replaceChildren();
-  if (!active.length) list.textContent = "게시 중인 팝업이 없습니다.";
+  if (!active.length) list.textContent = historyView ? "지난 팝업 히스토리가 없습니다." : "게시 중인 팝업이 없습니다.";
   for (const popup of active) {
     const row = document.createElement("article");
     row.className = "popup-manager-row";
@@ -88,9 +99,9 @@ async function refresh() {
     const remove = document.createElement("button");
     remove.textContent = "삭제";
     remove.addEventListener("click", () => {
-      if (!confirm(popup.title + " 팝업을 홈페이지에서 내릴까요? 클릭 기록은 방문 통계에 남습니다.")) return;
+      if (!confirm(popup.title + (historyView ? " 팝업을 지난 히스토리와 통계 목록에서 삭제할까요?" : " 팝업을 종료하고 지난 히스토리로 옮길까요?"))) return;
       const { id, ...data } = popup;
-      void save(id, { ...data, archived: true }, "팝업을 홈페이지에서 내렸습니다.");
+      void save(id, { ...data, archived: true, ...(historyView ? {historyHidden: true} : {}) }, historyView ? "히스토리 목록에서 삭제했습니다." : "팝업을 종료하고 지난 히스토리로 옮겼습니다.");
     });
     actions.append(edit, remove);
     row.append(thumbnail, title, actions);
@@ -133,11 +144,11 @@ form.addEventListener("submit", event => {
   const upload = file.files[0];
   const popup = editing;
   const data = (async () => ({
-    title, url: link, archived: false,
+    title, url: link, archived: Boolean(popup?.archived),
     image: upload ? await encodeImage(upload) : popup.image,
     theme: upload ? "" : popup.theme
   }))();
-  void save(popup?.id || "promo-" + crypto.randomUUID(), data, "팝업을 게시했습니다.");
+  void save(popup?.id || "promo-" + crypto.randomUUID(), data, popup?.archived ? "지난 팝업 정보를 수정했습니다." : "팝업을 게시했습니다.");
 });
 
 const { verifiedAdmin } = await authReady;

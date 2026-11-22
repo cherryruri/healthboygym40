@@ -9,8 +9,8 @@
   <link rel="stylesheet" href="traffic.css?v=popup-manager">
   <script defer src="site-header.js?v=20261112-talk"></script>
   <script defer src="site-menu.js?v=popup-manager"></script>
-  <script type="module" src="popup-manager.js"></script>
-  <link rel="stylesheet" href="popup-manager.css">
+  <script type="module" src="popup-manager.js?v=popup-history"></script>
+  <link rel="stylesheet" href="popup-manager.css?v=popup-history">
 </head>
 <body class="loaded">
 <header id="site-header">
@@ -37,6 +37,7 @@
   <h1>팝업 관리</h1>
   <p id="access" role="status">관리자 권한 확인 중…</p>
   <section id="manager" hidden>
+    <nav class="popup-view-tabs" aria-label="팝업 목록"><a href="popup-manager.html">게시 중인 팝업</a><a href="popup-manager.html?history=1">지난 팝업 히스토리</a></nav>
     <div class="popup-manager-layout">
       <form id="popup-form" class="traffic-card">
         <h2 id="form-title">팝업 추가</h2>

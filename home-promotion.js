@@ -1,7 +1,7 @@
 import { authReady } from "./firebase-index.js?v=verified-admin-menu";
 import { recordTraffic, todayInSeoul } from "./site-traffic.js?v=verified-admin-menu";
 
-import { loadPromotions } from "./promotions.js";
+import { loadPromotions } from "./promotions.js?v=popup-history";
 
 (async () => {
   const hero = document.querySelector('#hbChapter1');

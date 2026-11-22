@@ -20,7 +20,7 @@ document.querySelectorAll(".popup-view-tabs a").forEach(link => {
 if (historyView) {
   document.querySelector("h1").textContent = "지난 팝업 히스토리";
   document.querySelector("#published-title").textContent = "종료된 팝업";
-  document.querySelector('a[href="traffic.html"]').href = "traffic.html?history=1";
+  document.querySelector('.popup-manager a[href="traffic.html"]').href = "traffic.html?history=1";
 }
 let editing = null;
 let previewUrl;

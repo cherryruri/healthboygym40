@@ -158,3 +158,17 @@ html body[data-board="free"] .board-menu-panel { display: contents; }
  html body.desktop-board[data-board="infoboard"] .board-menu-panel #boardCategoryBar button[data-category]::after{display:none}
  .desktop-board[data-board="infoboard"] .board-menu-divider{height:1px;width:auto;flex:0 0 1px;margin:10px 8px}
 }
+
+/* Independent separators use the same drag handle as board menus. */
+.board-category-manager .board-custom-categories li { position: relative; padding-left: 29px; }
+.board-category-manager .board-menu-drag-handle { position:absolute;left:0;top:14px;width:24px;min-height:34px;padding:0;border:0;background:transparent;color:#818178;font-size:23px;line-height:1;cursor:grab;touch-action:none;user-select:none; }
+.board-category-manager .board-menu-drag-handle:active { cursor:grabbing; }
+.board-category-manager .board-divider-add { margin-top:12px;width:100%;min-height:40px;background:#f5f5f1;border-style:dashed;font-weight:600; }
+.board-category-manager .is-dragging { opacity:.4; }
+.board-category-manager .drop-before::before,.board-category-manager .drop-after::after { content:"";position:absolute;left:0;right:0;height:3px;border-radius:3px;background:#171717;pointer-events:none; }
+.board-category-manager .drop-before::before { top:-2px; }
+.board-category-manager .drop-after::after { bottom:-2px; }
+.board-category-manager .is-divider .board-menu-edit { display:flex;align-items:center;gap:8px;min-height:36px; }
+.board-divider-preview { display:flex;align-items:center;gap:8px;flex:1;color:#818178;font-size:11px; }
+.board-divider-preview::before,.board-divider-preview::after { content:"";height:1px;background:#c8c8c0;flex:1; }
+.board-menu-drag-preview { position:fixed;z-index:100000;max-width:172px;padding:10px 16px;border-radius:10px;background:#171717;color:#fff;box-shadow:0 8px 28px #0003;font:600 14px/1.3 Pretendard,system-ui,sans-serif;pointer-events:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap; }

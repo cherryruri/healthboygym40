@@ -20,7 +20,7 @@ import {
   writeBatch
 } from "https://www.gstatic.com/firebasejs/11.7.3/firebase-firestore.js";
 
-import { loadBoardCategories } from "./board-categories.js?v=menu-editor";
+import { isMenuDivider, loadBoardCategories } from "./board-categories.js?v=menu-drag";
 
 const firebaseConfig = {
   apiKey: "AIzaSyC6fYLWkH9oSr7f-H4QNHUuN7Y2bFOvgQ8",
@@ -138,6 +138,7 @@ function syncCategoryOptions(){
   const selected = loadedCategory || categoryParam;
   const options = builtIns.filter(id=>!customCategories[scope].some(item=>item.id === id)).map(id=>new Option(categoryNames[id],id));
   for(const item of customCategories[scope]){
+    if(isMenuDivider(item)) continue;
     if(!["all","notice"].includes(item.id) && (!item.archived || item.id === loadedCategory)) options.push(new Option(item.label,item.id));
   }
   if((loadedCategory || categoryNames[selected]) && !options.some(option=>option.value === selected)){

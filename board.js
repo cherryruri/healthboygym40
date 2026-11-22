@@ -19,7 +19,8 @@ import {
   where
 } from "https://www.gstatic.com/firebasejs/11.7.3/firebase-firestore.js";
 
-import { changeBoardCategory, isCustomCategory, loadBoardCategories } from "./board-categories.js?v=menu-order";
+import { enableMenuDragging } from "./board-menu-drag.js";
+import { changeBoardCategory, isCustomCategory, isMenuDivider, mergeBoardMenuItems, loadBoardCategories } from "./board-categories.js?v=menu-drag";
 
 const firebaseConfig = {
   apiKey: "AIzaSyC6fYLWkH9oSr7f-H4QNHUuN7Y2bFOvgQ8",
@@ -218,11 +219,8 @@ function getMeta(){
   if(!scope) return meta;
   const settings = boardCategories[scope];
   const defaults = meta.categories.map(([id,label])=>({id,label}));
-  const menus = defaults.map(item=>settings.find(saved=>saved.id === item.id) || item);
-  menus.push(...settings.filter(item=>isCustomCategory(item.id)));
-  const positions = new Map(menus.map((item,index)=>[item.id,index]));
-  menus.sort((a,b)=>(a.order ?? positions.get(a.id)) - (b.order ?? positions.get(b.id)));
-  return {...meta, menus, categories:menus.filter(item=>!item.archived).map(({id,label})=>[id,label])};
+  const menus = mergeBoardMenuItems(defaults, settings);
+  return {...meta, menus, categories:menus.filter(item=>!item.archived && !isMenuDivider(item)).map(({id,label})=>[id,label])};
 }
 
 function getCurrentUserId(){
@@ -426,14 +424,12 @@ function updateCategoryBar(){
 
   bar.hidden = false;
   bar.classList.remove("is-grouped");
-  bar.innerHTML = meta.categories
-    .map(([value, label])=>`
-      ${meta.menus?.find(item=>item.id === value)?.dividerBefore ? '<span class="board-menu-divider" role="separator"></span>' : ""}
-      <button type="button" class="${currentCategory === value ? "active" : ""}" data-category="${value}">
-        ${escapeHTML(label)}
-      </button>
-    `)
-    .join("");
+  const navigationItems = meta.menus || meta.categories.map(([id,label])=>({id,label}));
+  bar.innerHTML = navigationItems.filter(item=>!item.archived).map(item=>{
+    if(isMenuDivider(item)) return '<span class="board-menu-divider" role="separator" aria-label="구분선"></span>';
+    return '<button type="button" class="' + (currentCategory === item.id ? "active" : "") +
+      '" data-category="' + escapeHTML(item.id) + '">' + escapeHTML(item.label) + '</button>';
+  }).join("");
   updateCategoryManager(bar);
 }
 
@@ -455,14 +451,33 @@ function updateCategoryManager(bar){
     categoryManager.className = "board-category-manager";
     categoryManager.innerHTML = `
       <summary>게시판 메뉴 설정</summary>
-      <p class="board-menu-help">위아래 화살표로 순서를 바꾸고, 메뉴 위에 구분선을 넣어 정리하세요.</p>
+      <p class="board-menu-help">⠿ 손잡이를 잡아 끌어 순서를 바꿔보세요. 구분선도 원하는 위치로 옮길 수 있어요.</p>
       <form class="board-category-add">
         <label>새 메뉴 이름 <input name="label" maxlength="24" required></label>
         <button type="submit">메뉴 추가</button>
       </form>
+      <button type="button" class="board-divider-add">＋ 구분선 추가</button>
       <ul class="board-custom-categories"></ul>
       <p role="status"></p>
     `;
+    categoryManager.querySelector(".board-divider-add").addEventListener("click", ()=>{
+      const id = "divider_" + crypto.randomUUID();
+      void saveCategoryChange(categoryScope(), items=>{
+        if(items.length >= 100) throw new Error("메뉴와 구분선은 최대 100개까지 만들 수 있어요.");
+        return [{id,kind:"divider",label:"구분선"}, ...items];
+      }, "구분선을 맨 위에 추가했어요. 손잡이를 잡아 원하는 위치로 옮겨보세요.");
+    });
+    enableMenuDragging(categoryManager.querySelector("ul"), (id,targetId,before)=>{
+      const scope = categoryScope();
+      void saveCategoryChange(scope, items=>{
+        const index = items.findIndex(item=>item.id === id);
+        if(index < 0 || !items.some(item=>item.id === targetId)) return items;
+        const [item] = items.splice(index, 1);
+        const target = items.findIndex(entry=>entry.id === targetId);
+        items.splice(target + (before ? 0 : 1), 0, item);
+        return items;
+      }, "순서를 저장했어요.");
+    });
     categoryManager.querySelector(".board-category-add").addEventListener("submit", event=>{
       event.preventDefault();
       const input = event.currentTarget.elements.label;
@@ -472,10 +487,10 @@ function updateCategoryManager(bar){
       const builtIns = getMeta().categories.filter(([id])=>!isCustomCategory(id));
       const id = "custom_" + crypto.randomUUID();
       void saveCategoryChange(currentScope, items=>{
-        if(builtIns.some(([, name])=>name === label) || items.some(item=>item.label === label && !item.archived)){
+        if(builtIns.some(([, name])=>name === label) || items.some(item=>!isMenuDivider(item) && item.label === label && !item.archived)){
           throw new Error("이미 사용 중인 메뉴 이름입니다.");
         }
-        const archived = items.find(item=>item.label === label && item.archived);
+        const archived = items.find(item=>!isMenuDivider(item) && item.label === label && item.archived);
         if(archived) return items.map(item=>item.id === archived.id ? {...item,archived:false} : item);
         if(items.length >= 100) throw new Error("메뉴는 최대 100개까지 만들 수 있어요.");
         return [...items,{id,label,archived:false}];
@@ -489,6 +504,14 @@ function updateCategoryManager(bar){
   const menuItems = getMeta().menus;
   for(const [index, item] of menuItems.entries()){
     const row = document.createElement("li");
+    row.dataset.menuId = item.id;
+    const handle = document.createElement("button");
+    handle.type = "button";
+    handle.className = "board-menu-drag-handle";
+    handle.textContent = "⠿";
+    handle.setAttribute("aria-label", item.label + " 순서 이동 손잡이");
+    handle.title = "끌어서 순서 이동";
+    row.append(handle);
     const form = document.createElement("form");
     form.className = "board-menu-edit";
     const name = document.createElement("input");
@@ -507,7 +530,7 @@ function updateCategoryManager(bar){
       const builtIns = boardMeta[currentBoard].categories.filter(([id])=>id !== item.id && !isCustomCategory(id) && !boardCategories[scope].some(saved=>saved.id === id));
       void saveCategoryChange(scope, items=>{
         if(builtIns.some(([, text])=>text === label) ||
-           items.some(category=>category.id !== item.id && category.label === label && !category.archived)){
+           items.some(category=>!isMenuDivider(category) && category.id !== item.id && category.label === label && !category.archived)){
           throw new Error("이미 사용 중인 메뉴 이름입니다.");
         }
         return items.map(category=>category.id === item.id ? {...category,label} : category);
@@ -520,6 +543,10 @@ function updateCategoryManager(bar){
     row.classList.toggle("is-archived", Boolean(item.archived));
     remove.setAttribute("aria-label", item.label + " 메뉴 " + remove.textContent);
     remove.addEventListener("click", ()=>{
+      if(isMenuDivider(item)){
+        void saveCategoryChange(scope, items=>items.filter(entry=>entry.id !== item.id), "구분선을 삭제했어요.");
+        return;
+      }
       if(!item.archived && !confirm(item.label + " 메뉴를 삭제할까요? 글은 보관됩니다.")) return;
       void saveCategoryChange(scope, items=>{
         const latest = items.find(category=>category.id === item.id) || item;
@@ -529,7 +556,15 @@ function updateCategoryManager(bar){
         return items.map(category=>category.id === item.id ? {...latest,archived:!item.archived} : category);
       }, item.archived ? "메뉴를 복원했어요." : "메뉴를 삭제했어요.");
     });
-    form.append(name, save, remove);
+    if(isMenuDivider(item)){
+      row.classList.add("is-divider");
+      const line = document.createElement("span");
+      line.className = "board-divider-preview";
+      line.textContent = "구분선";
+      form.append(line, remove);
+    }else{
+      form.append(name, save, remove);
+    }
     const tools = document.createElement("div");
     tools.className = "board-menu-tools";
     for(const [offset, text] of [[-1,"↑"],[1,"↓"]]){
@@ -549,16 +584,6 @@ function updateCategoryManager(bar){
       });
       tools.append(move);
     }
-    const dividerLabel = document.createElement("label");
-    const divider = document.createElement("input");
-    divider.type = "checkbox";
-    divider.checked = Boolean(item.dividerBefore);
-    divider.addEventListener("change", ()=>{
-      const enabled = divider.checked;
-      void saveCategoryChange(scope, items=>items.map(category=>category.id === item.id ? {...category,dividerBefore:enabled} : category), enabled ? "구분선을 추가했어요." : "구분선을 제거했어요.");
-    });
-    dividerLabel.append(divider, "위에 구분선");
-    tools.append(dividerLabel);
     row.append(form, tools);
     list.append(row);
   }
@@ -572,10 +597,7 @@ async function saveCategoryChange(scope, change, message, onSaved){
   try{
     const defaults = boardMeta[currentBoard].categories.map(([id,label])=>({id,label}));
     boardCategories[scope] = await changeBoardCategory(db, scope, saved=>{
-      const items = defaults.map(item=>saved.find(category=>category.id === item.id) || item);
-      items.push(...saved.filter(item=>isCustomCategory(item.id)));
-      const initialOrder = new Map(items.map((item,index)=>[item.id,index]));
-      items.sort((a,b)=>(a.order ?? initialOrder.get(a.id)) - (b.order ?? initialOrder.get(b.id)));
+      const items = mergeBoardMenuItems(defaults, saved);
       return change(items).map((item,order)=>({...item,order}));
     });
     onSaved?.();

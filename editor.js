@@ -1,3 +1,4 @@
+import { setupEditorTools } from './editor-tools.js?v=editor-files1';
 import {
   initializeApp,
   getApp,
@@ -60,6 +61,8 @@ const thumbnailPreview = document.getElementById("thumbnailPreview");
 const removeThumbnail = document.getElementById("removeThumbnail");
 const noticeOption = document.getElementById("editorNoticeOption");
 const noticeCheckbox = document.getElementById("postIsNotice");
+
+const attachmentEditor = setupEditorTools(contentBox);
 
 const params = new URLSearchParams(location.search);
 const board = params.get("board") || "free";
@@ -313,13 +316,6 @@ onAuthStateChanged(auth, async user=>{
   }
 });
 
-document.querySelectorAll(".editor-toolbar button[data-command]").forEach(btn=>{
-  btn.addEventListener("click", ()=>{
-    document.execCommand(btn.dataset.command, false, null);
-    contentBox.focus();
-  });
-});
-
 const fontSizeSelect = document.getElementById("fontSizeSelect");
 const textColor = document.getElementById("textColor");
 const backColor = document.getElementById("backColor");
@@ -487,7 +483,11 @@ submitBtn.addEventListener("click", async ()=>{
     return;
   }
 
+  let attachments;
+  try{attachments = attachmentEditor.get();}catch(error){alert(error.message);return;}
+
   const payload = {
+    attachments,
     board: effectiveBoard,
     title,
     content,
@@ -499,6 +499,7 @@ submitBtn.addEventListener("click", async ()=>{
     isNotice: Boolean(isAdmin() && noticeCheckbox && noticeCheckbox.checked)
   };
 
+  if(new TextEncoder().encode(JSON.stringify(payload)).length > 880000){alert('본문 사진·썸네일·첨부파일의 전체 용량이 큽니다. 사진이나 첨부파일을 줄인 뒤 저장해 주세요.');return;}
   submitBtn.disabled = true;
 
   try{
@@ -535,6 +536,7 @@ submitBtn.addEventListener("click", async ()=>{
       }
 
       await addDoc(collection(db, "boards"), {
+        ...payload,
         board: legacyBoard,
         title,
         content,
@@ -562,20 +564,6 @@ submitBtn.addEventListener("click", async ()=>{
     submitBtn.disabled = false;
   }
 });
-
-if(fontSizeSelect){
-  fontSizeSelect.addEventListener("change", ()=>{
-    const selected = window.getSelection()?.toString() || "";
-
-    if(!selected) return;
-
-    document.execCommand(
-      "insertHTML",
-      false,
-      `<span style="font-size:${fontSizeSelect.value}px">${selected}</span>`
-    );
-  });
-}
 
 if(textColor){
   textColor.addEventListener("input", ()=>{
@@ -647,6 +635,7 @@ async function loadPostForEdit(){
 
   titleInput.value = post.title || "";
   contentBox.innerHTML = post.content || "";
+  attachmentEditor.load(post.attachments || []);
   if(post.board === "infoboard" && post.hasInfoThumbnail && isAdmin()){
     const thumbnail = await getDoc(doc(db, "boards", editId, "private", "thumbnail"));
     setThumbnailPreview(thumbnail.data()?.dataUrl || "");

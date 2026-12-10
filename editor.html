@@ -18,7 +18,7 @@
 
 <link rel="stylesheet" href="site-header.css?v=verified-admin-menu">
 <script src="site-header.js?v=20261112-talk" defer></script>
-<style>.thumbnail-preview{aspect-ratio:1;width:min(100%,320px);height:auto;background-size:cover;background-position:center}</style><script src="site-access.js?v=20261110-access1"></script></head>
+<style>.thumbnail-preview{aspect-ratio:1;width:min(100%,320px);height:auto;background-size:cover;background-position:center}</style><script src="site-access.js?v=20261110-access1"></script><link rel="stylesheet" href="editor-modern.css?v=editor-files1"></head>
 
 <body class="loaded">
 
@@ -55,7 +55,7 @@
     <div class="editor-thumbnail-field" id="editorThumbnailField" hidden>
       <div class="thumbnail-preview-panel">
         <strong>썸네일 미리보기</strong>
-        <p>게시판 대표 사진은 중앙 기준 1:1 정사각형으로 자동 조정됩니다. 문구로 만들거나 사진을 선택해 주세요.</p>
+        <p>목록에만 표시되는 대표 이미지입니다. 본문에는 자동으로 추가되지 않습니다. 사진은 1:1 정사각형으로 조정됩니다.</p>
         <div id="thumbnailPreview" class="thumbnail-preview" role="img" aria-label="게시판 썸네일 미리보기" hidden></div>
         <div class="thumbnail-image-actions">
           <label class="editor-thumbnail-drop">
@@ -93,58 +93,16 @@
     </label>
 
     <input type="text" id="postTitle" class="editor-title-input" placeholder="제목을 입력하세요">
-<div class="editor-toolbar">
-  <select id="quoteStyle" aria-label="인용구 스타일">
-    <option value="">인용구</option><option value="marks">따옴표</option><option value="line">세로줄</option><option value="frame">프레임</option>
-  </select>
+<div class="editor-toolbar" role="toolbar" aria-label="본문 편집 도구">
+<div class="tool-group" role="group" aria-label="문단 스타일"><select id="blockStyle" aria-label="문단 스타일"><option value="p">본문</option><option value="h2">큰 제목</option><option value="h3">작은 제목</option></select><select id="fontSizeSelect" aria-label="글자 크기"><option value="14">14</option><option value="15" selected>15</option><option value="16">16</option><option value="18">18</option><option value="20">20</option><option value="24">24</option><option value="28">28</option><option value="32">32</option></select></div>
+<div class="tool-group" role="group" aria-label="글자 서식"><button type="button" data-command="bold" title="굵게" aria-label="굵게"><b>B</b></button><button type="button" data-command="italic" title="기울임" aria-label="기울임"><i>I</i></button><button type="button" data-command="underline" title="밑줄" aria-label="밑줄"><u>U</u></button><button type="button" data-command="strikeThrough" title="취소선" aria-label="취소선"><s>S</s></button><button type="button" id="textColorBtn" title="글자색" aria-label="글자색">글자색</button><input type="color" id="textColor" class="hidden-color" aria-label="글자색 선택"><button type="button" id="backColorBtn" title="강조색">강조색</button><input type="color" id="backColor" class="hidden-color" aria-label="강조색 선택"></div>
+<div class="tool-group" role="group" aria-label="정렬과 목록"><button type="button" data-command="justifyLeft" title="왼쪽 정렬" aria-label="왼쪽 정렬">왼쪽</button><button type="button" data-command="justifyCenter" title="가운데 정렬" aria-label="가운데 정렬">가운데</button><button type="button" data-command="justifyRight" title="오른쪽 정렬" aria-label="오른쪽 정렬">오른쪽</button><button type="button" data-command="insertUnorderedList">• 목록</button><button type="button" data-command="insertOrderedList">1. 목록</button></div>
+<div class="tool-group" role="group" aria-label="콘텐츠 추가"><button type="button" id="insertImage">사진</button><input type="file" id="bodyImage" accept="image/jpeg,image/png,image/webp" hidden><button type="button" id="insertLink">링크</button><button type="button" id="insertTable">표</button><select id="quoteStyle" aria-label="인용구 스타일"><option value="">인용구</option><option value="marks">따옴표</option><option value="line">세로줄</option><option value="frame">프레임</option></select><select id="dividerSelect" aria-label="구분선"><option value="">구분선</option><option value="line">가는 선</option><option value="double">짧은 선</option><option value="dots">점선</option></select></div>
+<div class="tool-group" role="group" aria-label="편집 관리"><button type="button" data-command="undo" aria-label="실행 취소" title="실행 취소">↶</button><button type="button" data-command="redo" aria-label="다시 실행" title="다시 실행">↷</button><button type="button" data-command="removeFormat">서식 지우기</button></div></div>
+<div id="postContent" class="editor-content" contenteditable="true" role="textbox" aria-multiline="true" aria-label="게시글 본문" data-placeholder="내용을 입력하세요"></div>
 
-<select id="fontSizeSelect">
-  <option value="14">14</option>
-  <option value="15" selected>15</option>
-  <option value="16">16</option>
-  <option value="18">18</option>
-  <option value="20">20</option>
-  <option value="24">24</option>
-  <option value="28">28</option>
-  <option value="32">32</option>
-</select>
-
-
-
-
-
-
-  <button type="button" data-command="bold"><b>B</b></button>
-  <button type="button" data-command="underline"><u>U</u></button>
-  <button type="button" data-command="strikeThrough"><s>ABC</s></button>
-
-<button type="button" class="icon-btn" data-command="justifyLeft" title="왼쪽 정렬">⟵</button>
-<button type="button" class="icon-btn" data-command="justifyCenter" title="가운데 정렬">≡</button>
-<button type="button" class="icon-btn" data-command="justifyRight" title="오른쪽 정렬">⟶</button>
-
-
-<button type="button" data-command="insertUnorderedList">• 리스트</button>
-<button type="button" data-command="insertOrderedList">1. 리스트</button>
-<select id="dividerSelect">
-  <option value="">구분선</option>
-  <option value="line">기본선</option>
-  <option value="double">굵은선</option>
-  <option value="diamond">◇ 구분선</option>
-  <option value="dots">•••••</option>
-</select>
-
-<button type="button" class="color-btn" id="textColorBtn" title="글자색">A</button>
-<input type="color" id="textColor" class="hidden-color">
-
-<button type="button" class="color-btn bg" id="backColorBtn" title="배경색">▣</button>
-<input type="color" id="backColor" class="hidden-color">
-
-
-
-</div>
-
-<div id="postContent" class="editor-content" contenteditable="true" data-placeholder="내용을 입력하세요"></div>
-
+<div class="editor-meta"><span>사진은 본문 도구에서 별도로 추가할 수 있어요.</span><span id="editorWordCount">0자</span></div>
+<section class="editor-attachments" aria-label="첨부파일"><div class="attachment-heading"><h3>첨부파일</h3><button type="button" id="addAttachment" class="attachment-add">＋ 파일 추가</button><input type="file" id="postFiles" multiple hidden></div><p class="attachment-help">PDF · 한글 · Office 문서 · 이미지 · ZIP / 최대 5개, 합계 500 KB<br>첨부파일은 본문 아래에 다운로드 목록으로 표시됩니다.</p><ul id="attachmentList" class="attachment-list"></ul><p id="attachmentStatus" class="attachment-status" role="status"></p></section>
 <label id="editorNoticeOption" class="editor-notice-option" hidden>
   <input type="checkbox" id="postIsNotice">
   <span class="editor-notice-check" aria-hidden="true"></span>
@@ -166,12 +124,12 @@
 
   </section>
 
-</main>
+</main><dialog id="editorLinkDialog" class="editor-link-dialog" aria-labelledby="linkDialogTitle"><form><h3 id="linkDialogTitle">링크 추가</h3><label>표시할 문구<input id="linkText" maxlength="300" placeholder="예: 상담 예약하기"></label><label>웹 주소<input id="linkUrl" type="url" required placeholder="https://"></label><div class="link-actions"><button id="cancelLink" type="button">취소</button><button type="submit">추가</button></div></form></dialog>
 
 <script src="js/feather.min.js"></script>
 <script src="site-menu.js?v=mobile-info-board"></script>
 <script type="module" src="firebase-index.js?v=verified-admin-menu"></script>
-<script type="module" src="editor.js?v=menu-drag"></script>
+<script type="module" src="editor.js?v=editor-files1"></script>
 
 </body>
 </html>

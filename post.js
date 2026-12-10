@@ -1,3 +1,4 @@
+import { renderPostAttachments } from './post-attachments.js?v=editor-files1';
 import {
   initializeApp,
   getApp,
@@ -192,15 +193,7 @@ async function loadPost() {
   titleEl.textContent = data.title;
   writerEl.textContent = data.writerId || "회원";
   contentEl.innerHTML = data.content;
-  const cover = String(data.thumbnailDataUrl || "");
-  if (/^(https:\/\/|data:image\/(?:png|jpe?g|webp|gif);base64,)/i.test(cover) &&
-      ![...contentEl.querySelectorAll("img")].some(image => image.getAttribute("src") === cover)) {
-    const image = document.createElement("img");
-    image.src = cover;
-    image.alt = data.title || "게시글 사진";
-    image.decoding = "async";
-    contentEl.prepend(image);
-  }
+  renderPostAttachments(contentEl, data.attachments);
 
   if (data.createdAt?.toDate) {
     dateEl.textContent = data.createdAt.toDate().toLocaleDateString("ko-KR");

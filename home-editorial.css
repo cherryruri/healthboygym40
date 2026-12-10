@@ -345,3 +345,8 @@ html body .hb-home .hb-chapter{touch-action:pinch-zoom!important;overscroll-beha
 .home-promotion .home-promotion-art img{width:100%;height:auto}
 .home-promotion-panel:not(.home-promotion-pilates,.home-promotion-exam) .home-promotion-art{aspect-ratio:auto}
 .home-promotion-panel:not(.home-promotion-pilates,.home-promotion-exam) .home-promotion-art img{max-height:calc(100dvh - 135px);object-fit:contain}
+/* Show one promotion at a time on desktop and mobile. */
+.home-promotion[open]{display:block;max-width:calc(100vw - 24px);width:max-content}
+.home-promotion .home-promotion-card{width:min(460px,calc(100vw - 32px),calc((100dvh - 135px) / .907))}
+.home-promotion .home-promotion-card[hidden]{display:none!important}
+.home-promotion-actions a{overflow-wrap:anywhere;text-align:right}

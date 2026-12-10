@@ -9,7 +9,7 @@
   <link rel="stylesheet" href="traffic.css?v=popup-manager">
   <script defer src="site-header.js?v=20261112-talk"></script>
   <script defer src="site-menu.js?v=popup-manager"></script>
-  <script type="module" src="popup-manager.js?v=popup-history"></script>
+  <script type="module" src="popup-manager.js?v=popup-sequence-labels"></script>
   <link rel="stylesheet" href="popup-manager.css?v=popup-history">
 </head>
 <body class="loaded">
@@ -43,11 +43,14 @@
         <h2 id="form-title">팝업 추가</h2>
         <label for="popup-title">팝업 이름</label>
         <input id="popup-title" maxlength="80" required>
+        <label for="popup-button-label">버튼 이름</label>
+        <input id="popup-button-label" maxlength="30" placeholder="예: 체험 신청하기, 이벤트 자세히 보기">
+        <p class="traffic-note">팝업마다 원하는 버튼 이름을 설정할 수 있어요. 비워두면 ‘지금 바로 예약하기’로 표시됩니다.</p>
         <label for="popup-url">네이버 예약 링크</label>
         <input id="popup-url" type="url" inputmode="url" maxlength="1000" placeholder="https://m.booking.naver.com/booking/…" required>
         <label for="popup-image">팝업 이미지</label>
         <input id="popup-image" type="file" accept="image/png,image/jpeg,image/webp">
-        <p class="traffic-note">닫기와 예약 버튼은 이미지 아래에 자동으로 표시됩니다.</p>
+        <p class="traffic-note">팝업은 하나씩 표시되며, 닫으면 다음 팝업이 나옵니다. 버튼은 이미지 아래에 표시됩니다.</p>
         <img id="popup-preview" alt="팝업 이미지 미리보기" hidden>
         <div class="popup-manager-actions">
           <button type="submit">저장</button>

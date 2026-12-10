@@ -1,11 +1,13 @@
-import { doc, setDoc } from "https://www.gstatic.com/firebasejs/11.7.3/firebase-firestore.js";
+import { doc, writeBatch } from "https://www.gstatic.com/firebasejs/11.7.3/firebase-firestore.js";
+import { db } from "./firebase-index.js?v=verified-admin-menu";
 import { authReady } from "./firebase-index.js?v=verified-admin-menu";
-import { bookingUrl, loadPromotions, promotionCollection } from "./promotions.js?v=popup-history";
+import { bookingUrl, loadPromotions, promotionCollection, promotionButtonSettings, defaultButtonLabel } from "./promotions.js?v=popup-sequence-labels";
 
 const access = document.querySelector("#access");
 const manager = document.querySelector("#manager");
 const form = document.querySelector("#popup-form");
 const name = document.querySelector("#popup-title");
+const buttonName = document.querySelector("#popup-button-label");
 const url = document.querySelector("#popup-url");
 const file = document.querySelector("#popup-image");
 const preview = document.querySelector("#popup-preview");
@@ -37,6 +39,7 @@ function resetForm(popup = null) {
   if (previewUrl) URL.revokeObjectURL(previewUrl);
   previewUrl = undefined;
   name.value = popup?.title ?? "";
+  buttonName.value = popup?.buttonLabel ?? defaultButtonLabel;
   url.value = popup?.url ?? "";
   file.required = !popup;
   cancel.hidden = !popup;
@@ -115,8 +118,11 @@ async function save(id, data, message) {
   access.textContent = "저장 중…";
   status.textContent = "";
   try {
-    const fields = await data;
-    await setDoc(doc(promotionCollection, id), fields);
+    const { buttonLabel, ...fields } = await data;
+    const batch = writeBatch(db);
+    batch.set(doc(promotionCollection, id), fields);
+    batch.set(promotionButtonSettings, { [id]: buttonLabel || defaultButtonLabel }, { merge: true });
+    await batch.commit();
     resetForm();
     try {
       await refresh();
@@ -144,7 +150,8 @@ form.addEventListener("submit", event => {
   const upload = file.files[0];
   const popup = editing;
   const data = (async () => ({
-    title, url: link, archived: Boolean(popup?.archived),
+    title, url: link, buttonLabel: buttonName.value.trim() || defaultButtonLabel,
+    archived: Boolean(popup?.archived),
     image: upload ? await encodeImage(upload) : popup.image,
     theme: upload ? "" : popup.theme
   }))();

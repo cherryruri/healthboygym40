@@ -1,7 +1,7 @@
 import { authReady } from "./firebase-index.js?v=verified-admin-menu";
 import { recordTraffic, todayInSeoul } from "./site-traffic.js?v=verified-admin-menu";
 
-import { loadPromotions } from "./promotions.js?v=popup-history";
+import { loadPromotions } from "./promotions.js?v=popup-sequence-labels";
 
 (async () => {
   const hero = document.querySelector('#hbChapter1');
@@ -27,6 +27,7 @@ import { loadPromotions } from "./promotions.js?v=popup-history";
     image.dataset.src = item.image;
     image.alt = item.title;
     card.querySelector('a').href = item.url;
+    card.querySelector('a').firstChild.textContent = item.buttonLabel + ' ';
     popup.append(card);
     return card;
   });
@@ -44,14 +45,29 @@ import { loadPromotions } from "./promotions.js?v=popup-history";
   });
   if (!cards.length) return;
 
-  function closeCard(card) {
-    card.hidden = true;
-    if (cards.every(item => item.hidden)) {
-      popup.close();
+  let remaining = [];
+  function showNext() {
+    const next = remaining[0];
+    if (!next) {
+      if (popup.open) popup.close();
       return;
     }
-    popup.querySelector('.home-promotion-card:not([hidden]) button[value="close"]').focus();
+    next.hidden = false;
+    if (!popup.open) popup.showModal();
+    next.querySelector('button[value="close"]').focus();
+    popup.scrollTop = 0;
   }
+
+  function closeCard(card) {
+    if (remaining[0] !== card) return;
+    card.hidden = true;
+    remaining.shift();
+    showNext();
+  }
+  popup.addEventListener('cancel', event => {
+    event.preventDefault();
+    if (remaining[0]) closeCard(remaining[0]);
+  });
 
   const artwork = cards.map(card => card.querySelector('img'));
   let heroVisible = false;
@@ -80,11 +96,11 @@ import { loadPromotions } from "./promotions.js?v=popup-history";
   function revealPopup() {
     revealTimer = undefined;
     if (!canReveal()) return;
-    cards.forEach((card, index) => { card.hidden = !artwork[index].naturalWidth; });
+    remaining = cards.filter((card, index) => artwork[index].naturalWidth > 0);
     observer.disconnect();
     loader.disconnect();
     document.removeEventListener('visibilitychange', showWhenReady);
-    if (cards.some(card => !card.hidden)) popup.showModal();
+    showNext();
   }
 
   cards.forEach(card => {

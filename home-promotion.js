@@ -46,27 +46,34 @@ import { loadPromotions } from "./promotions.js?v=popup-sequence-labels";
   if (!cards.length) return;
 
   let remaining = [];
+  const mobileScreen = matchMedia('(max-width: 768px)');
   function showNext() {
     const next = remaining[0];
     if (!next) {
       if (popup.open) popup.close();
       return;
     }
-    next.hidden = false;
+    cards.forEach(card => { card.hidden = true; });
+    const visible = remaining.slice(0, mobileScreen.matches ? 1 : 3);
+    visible.forEach(card => { card.hidden = false; });
+    popup.dataset.visibleCount = String(visible.length);
     if (!popup.open) popup.showModal();
     next.querySelector('button[value="close"]').focus();
     popup.scrollTop = 0;
   }
 
   function closeCard(card) {
-    if (remaining[0] !== card) return;
+    if (card.hidden || !remaining.includes(card)) return;
     card.hidden = true;
-    remaining.shift();
+    remaining.splice(remaining.indexOf(card), 1);
     showNext();
   }
   popup.addEventListener('cancel', event => {
     event.preventDefault();
     if (remaining[0]) closeCard(remaining[0]);
+  });
+  mobileScreen.addEventListener('change', () => {
+    if (popup.open) showNext();
   });
 
   const artwork = cards.map(card => card.querySelector('img'));

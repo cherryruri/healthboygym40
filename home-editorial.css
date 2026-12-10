@@ -345,8 +345,11 @@ html body .hb-home .hb-chapter{touch-action:pinch-zoom!important;overscroll-beha
 .home-promotion .home-promotion-art img{width:100%;height:auto}
 .home-promotion-panel:not(.home-promotion-pilates,.home-promotion-exam) .home-promotion-art{aspect-ratio:auto}
 .home-promotion-panel:not(.home-promotion-pilates,.home-promotion-exam) .home-promotion-art img{max-height:calc(100dvh - 135px);object-fit:contain}
-/* Show one promotion at a time on desktop and mobile. */
-.home-promotion[open]{display:block;max-width:calc(100vw - 24px);width:max-content}
-.home-promotion .home-promotion-card{width:min(460px,calc(100vw - 32px),calc((100dvh - 135px) / .907))}
+/* Desktop: up to three independent cards in one row. Mobile: one at a time. */
+.home-promotion[open]{display:flex;flex-wrap:nowrap;gap:16px;max-width:calc(100vw - 24px);width:max-content}
+.home-promotion .home-promotion-card{flex:0 0 auto;width:min(400px,calc((100vw - 64px) / 3),calc((100dvh - 135px) / .907))}
+.home-promotion[data-visible-count="2"] .home-promotion-card{width:min(440px,calc((100vw - 48px) / 2),calc((100dvh - 135px) / .907))}
+.home-promotion[data-visible-count="1"] .home-promotion-card{width:min(460px,calc(100vw - 32px),calc((100dvh - 135px) / .907))}
+@media(max-width:768px){.home-promotion .home-promotion-card{width:min(420px,calc(100vw - 32px),calc((100dvh - 135px) / .907))}}
 .home-promotion .home-promotion-card[hidden]{display:none!important}
 .home-promotion-actions a{overflow-wrap:anywhere;text-align:right}

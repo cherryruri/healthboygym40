@@ -8,6 +8,10 @@ export function bannerLink(value){
   if(!value)return '';
   try{const url=new URL(value,'https://healthboygym40.com/');if(!['http:','https:'].includes(url.protocol))throw Error();return url.href;}catch{throw Error('연결 주소는 http:// 또는 https:// 웹 주소로 입력해 주세요.');}
 }
+export function bannerVideo(value){
+  if(!value)return '';
+  try{const url=new URL(value,'https://healthboygym40.com/');if(url.protocol!=='https:'||! /\.(mp4|webm)$/i.test(url.pathname))throw Error();return url.href;}catch{throw Error('영상은 https://로 시작하는 MP4 또는 WebM 파일 주소를 입력해 주세요.');}
+}
 export function validateBoardBanners(items){
   if(!Array.isArray(items)||items.length>6)throw Error('PC 배너는 최대 6개까지 등록할 수 있어요.');
   const ids=new Set();
@@ -16,8 +20,11 @@ export function validateBoardBanners(items){
     const title=String(item.title||'').trim();if(!title||title.length>80)throw Error('배너 이름을 1~80자로 입력해 주세요.');
     const image=String(item.image||'');if(!localImages.has(image)&&(!/^data:image\/jpeg;base64,[A-Za-z0-9+/]+={0,2}$/.test(image)||image.length>240000))throw Error('사진을 다시 업로드해 주세요.');
     const result={id,title,image,url:bannerLink(String(item.url||'').trim()),enabled:item.enabled!==false};
-    const original=defaultBoardBanners.find(slide=>slide.id===id&&slide.image===image);
-    if(original&&item.caption){result.caption=original.caption;result.detail=original.detail;}
+    const caption=String(item.caption||'').trim(),detail=String(item.detail||'').trim();
+    if(caption.length>120||detail.length>180)throw Error('큰 제목은 120자, 보조 문구는 180자 이내로 입력해 주세요.');
+    result.caption=caption;result.detail=detail;result.video=bannerVideo(String(item.video||'').trim());
+    if(item.mediaType==='video'&&!result.video)throw Error('새 영상 배너에 MP4 또는 WebM 주소를 입력해 주세요.');
+    result.mediaType=result.video?'video':'image';
     return result;
   });
   if(new TextEncoder().encode(JSON.stringify(result)).length>850000)throw Error('배너 사진의 전체 용량이 큽니다. 사용하지 않는 사진을 제외한 뒤 저장해 주세요.');

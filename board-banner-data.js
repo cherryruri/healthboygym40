@@ -1,0 +1,37 @@
+export const defaultBoardBanners = [
+  {id:'center',title:'헬스보이짐 수내점',image:'기구존사진1.jpg',url:'index.html#facility',enabled:true,caption:'오늘의 움직임이,\n내일의 나를 만듭니다.',detail:'HEALTHBOYGYM SUNAE · 시설 둘러보기'},
+  {id:'pilates',title:'센터 둘러보기',image:'community-mood-v2.jpg',url:'index.html#facility',enabled:true,caption:'나에게 집중하는 시간.',detail:'HEALTHBOYGYM SUNAE · 센터 안내'},
+  {id:'trainer',title:'트레이너 소개',image:'community-trainer-v1.jpg',url:'index.html#trainer',enabled:true,caption:'목표를 함께하는\n전문가를 만나보세요.',detail:'HEALTHBOYGYM SUNAE · 트레이너 소개'}
+];
+const localImages=new Set(defaultBoardBanners.map(item=>item.image));
+export function bannerLink(value){
+  if(!value)return '';
+  try{const url=new URL(value,'https://healthboygym40.com/');if(!['http:','https:'].includes(url.protocol))throw Error();return url.href;}catch{throw Error('연결 주소는 http:// 또는 https:// 웹 주소로 입력해 주세요.');}
+}
+export function validateBoardBanners(items){
+  if(!Array.isArray(items)||items.length>6)throw Error('PC 배너는 최대 6개까지 등록할 수 있어요.');
+  const ids=new Set();
+  const result=items.map(item=>{
+    const id=String(item.id||'');if(!/^[\w-]{1,80}$/.test(id)||ids.has(id))throw Error('배너 번호가 올바르지 않아요. 다시 열어 주세요.');ids.add(id);
+    const title=String(item.title||'').trim();if(!title||title.length>80)throw Error('배너 이름을 1~80자로 입력해 주세요.');
+    const image=String(item.image||'');if(!localImages.has(image)&&(!/^data:image\/jpeg;base64,[A-Za-z0-9+/]+={0,2}$/.test(image)||image.length>240000))throw Error('사진을 다시 업로드해 주세요.');
+    const result={id,title,image,url:bannerLink(String(item.url||'').trim()),enabled:item.enabled!==false};
+    const original=defaultBoardBanners.find(slide=>slide.id===id&&slide.image===image);
+    if(original&&item.caption){result.caption=original.caption;result.detail=original.detail;}
+    return result;
+  });
+  if(new TextEncoder().encode(JSON.stringify(result)).length>850000)throw Error('배너 사진의 전체 용량이 큽니다. 사용하지 않는 사진을 제외한 뒤 저장해 주세요.');
+  return result;
+}
+export function shiftBanner(items,index,offset){const next=index+offset;if(next<0||next>=items.length)return false;[items[index],items[next]]=[items[next],items[index]];return true;}
+export async function prepareBoardBanner(file){
+  if(!['image/jpeg','image/png','image/webp'].includes(file.type)||file.size>20*1024*1024)throw Error('JPG, PNG, WEBP 이미지를 20 MB 이하로 선택해 주세요.');
+  const bitmap=await createImageBitmap(file);
+  try{
+    if(!bitmap.width||!bitmap.height||bitmap.width*bitmap.height>80000000)throw Error('이미지 크기가 너무 큽니다. 가로 2560px 정도로 줄여 주세요.');
+    const scale=Math.min(1,2560/bitmap.width,1440/bitmap.height);const canvas=document.createElement('canvas');canvas.width=Math.max(1,Math.round(bitmap.width*scale));canvas.height=Math.max(1,Math.round(bitmap.height*scale));
+    const context=canvas.getContext('2d');context.fillStyle='#111';context.fillRect(0,0,canvas.width,canvas.height);context.drawImage(bitmap,0,0,canvas.width,canvas.height);
+    let data;for(const quality of [.92,.85,.76,.65,.5]){data=canvas.toDataURL('image/jpeg',quality);if(data.length<=240000)return data;}
+    throw Error('이미지 용량을 줄이지 못했어요. 더 단순한 배너나 가로 1920px 사진을 선택해 주세요.');
+  }finally{bitmap.close();}
+}

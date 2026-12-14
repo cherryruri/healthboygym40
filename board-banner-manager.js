@@ -1,0 +1,39 @@
+import {validateBoardBanners,prepareBoardBanner,shiftBanner,defaultBoardBanners} from './board-banner-data.js?v=board-banner1';
+
+export function createBoardBannerManager({save,onClose}){
+  const dialog=document.createElement('dialog');dialog.className='board-banner-editor';dialog.setAttribute('aria-labelledby','bbe-title');
+  dialog.innerHTML='<header class="bbe-head"><div><h2 id="bbe-title">PC 게시판 배너 관리</h2><p>사진과 순서를 바꾼 뒤 한 번에 저장하세요. 모바일은 그대로 유지됩니다.</p></div><button type="button" data-close aria-label="배너 관리 닫기">×</button></header><div class="bbe-body"><div class="bbe-intro"><p>권장 가로 2560 × 세로 960px · JPG / PNG / WEBP<br>최대 6장 · 업로드한 사진은 비율을 유지해 전체가 표시됩니다.</p><button type="button" data-add>＋ 사진 업로드</button><input type="file" accept="image/jpeg,image/png,image/webp" multiple hidden data-files></div><div class="bbe-list"></div></div><footer class="bbe-footer"><p role="status"></p><div><button type="button" data-defaults>기본 배너</button><button type="button" data-close>취소</button><button type="button" class="bbe-save" data-save>변경사항 저장</button></div></footer>';
+  document.body.append(dialog);const list=dialog.querySelector('.bbe-list'),status=dialog.querySelector('[role=status]'),files=dialog.querySelector('[data-files]');
+  let draft=[],base,original='',busy=false,pendingFocus=null;
+  const dirty=()=>JSON.stringify(draft)!==original;
+  function message(text,error=false){status.textContent=text;status.classList.toggle('error',error);}
+  function controls(){dialog.querySelectorAll('button').forEach(button=>button.disabled=busy);dialog.querySelectorAll('input').forEach(input=>input.disabled=busy);dialog.querySelector('[data-save]').disabled=busy||!dirty();dialog.querySelector('[data-add]').disabled=busy||draft.length>=6;list.querySelectorAll('[data-index]').forEach(row=>{const index=Number(row.dataset.index);row.querySelector('[data-up]').disabled=busy||index===0;row.querySelector('[data-down]').disabled=busy||index===draft.length-1;});}
+  function render(){
+    list.replaceChildren();
+    if(!draft.length){const empty=document.createElement('p');empty.className='bbe-empty';empty.textContent='등록된 배너가 없습니다. 사진을 업로드해 주세요.';list.append(empty);}
+    draft.forEach((item,index)=>{
+      const row=document.createElement('article');row.className='bbe-item';row.dataset.index=index;
+      const visual=document.createElement('div'),position=document.createElement('span');position.className='bbe-position';position.textContent=`BANNER ${String(index+1).padStart(2,'0')}`;const image=document.createElement('img');image.className='bbe-preview';image.src=item.image;image.alt=item.title;
+      const imageActions=document.createElement('div');imageActions.className='bbe-image-actions';const replace=document.createElement('button');replace.type='button';replace.textContent='사진 교체';const picker=document.createElement('input');picker.type='file';picker.accept='image/jpeg,image/png,image/webp';picker.hidden=true;replace.addEventListener('click',()=>picker.click());picker.addEventListener('change',async()=>{const file=picker.files[0];picker.value='';if(!file)return;await upload([file],index);});imageActions.append(replace,picker);visual.append(position,image,imageActions);
+      const fields=document.createElement('div');fields.className='bbe-fields';
+      const titleLabel=document.createElement('label');titleLabel.textContent='배너 이름 · 사진 설명';const title=document.createElement('input');title.type='text';title.maxLength=80;title.value=item.title;title.setAttribute('aria-label',`${index+1}번 배너 이름`);title.addEventListener('input',()=>{item.title=title.value;image.alt=title.value;message('저장 전 미리보기입니다.');controls();});titleLabel.append(title);
+      const enabledLabel=document.createElement('label');enabledLabel.className='bbe-enabled';const enabled=document.createElement('input');enabled.type='checkbox';enabled.checked=item.enabled;enabled.addEventListener('change',()=>{item.enabled=enabled.checked;message(enabled.checked?'PC에 표시하도록 선택했어요.':'PC에서 숨기도록 선택했어요.');controls();});const enabledText=document.createElement('span');enabledText.textContent='PC에 표시';enabledLabel.append(enabled,enabledText);
+      const urlLabel=document.createElement('label');urlLabel.className='bbe-url';urlLabel.textContent='사진 클릭 시 이동할 링크 · 선택';const url=document.createElement('input');url.type='url';url.placeholder='https:// 또는 비워 두기';url.value=item.url;url.setAttribute('aria-label',`${index+1}번 배너 연결 주소`);url.addEventListener('input',()=>{item.url=url.value;controls();});urlLabel.append(url);
+      const actions=document.createElement('div');actions.className='bbe-row-actions';actions.style.gridColumn='1 / -1';
+      for(const [direction,label,key] of [[-1,'↑ 위로','up'],[1,'↓ 아래로','down']]){const move=document.createElement('button');move.type='button';move.textContent=label;move.dataset[key]='';move.setAttribute('aria-label',`${index+1}번 배너 ${direction<0?'위로':'아래로'} 이동`);move.addEventListener('click',()=>{if(shiftBanner(draft,index,direction)){pendingFocus=index+direction;render();message('배너 순서를 바꿨어요. 저장하면 반영됩니다.');}});actions.append(move);}
+      const remove=document.createElement('button');remove.type='button';remove.className='bbe-remove';remove.textContent='배너 제외';remove.addEventListener('click',()=>{draft.splice(index,1);render();message('배너를 제외했어요. 취소하면 원래대로 돌아갑니다.');});actions.append(remove);fields.append(titleLabel,enabledLabel,urlLabel,actions);row.append(visual,fields);list.append(row);
+    });controls();if(pendingFocus!==null){list.querySelector(`[data-index="${pendingFocus}"] input[type=text]`)?.focus();pendingFocus=null;}
+  }
+  async function upload(selected,replaceIndex=null){
+    if(busy||!selected.length)return;
+    if(replaceIndex===null&&draft.length+selected.length>6){message('최대 6장까지 등록할 수 있어요.',true);return;}
+    busy=true;controls();message('사진을 준비하고 있어요…');
+    try{const prepared=await Promise.all(selected.map(prepareBoardBanner));const next=draft.map(item=>({...item}));if(replaceIndex!==null){next[replaceIndex]={...next[replaceIndex],image:prepared[0]};delete next[replaceIndex].caption;delete next[replaceIndex].detail;}else prepared.forEach((image,index)=>next.push({id:'banner-'+crypto.randomUUID(),title:selected[index].name.replace(/\.[^.]+$/,'').slice(0,80)||'새 배너',image,url:'',enabled:true}));validateBoardBanners(next);draft=next;render();message('사진 준비 완료 · 저장하면 PC 게시판에 반영됩니다.');}catch(error){message(error.message||'사진을 읽지 못했어요.',true);}finally{busy=false;controls();}
+  }
+  dialog.querySelector('[data-add]').addEventListener('click',()=>files.click());files.addEventListener('change',()=>{const selected=[...files.files];files.value='';void upload(selected);});
+  function close(force=false){if(busy&&!force)return;if(!force&&dirty()&&!confirm('저장하지 않은 배너 변경사항을 취소할까요?'))return;dialog.close();onClose?.();}
+  dialog.querySelectorAll('[data-close]').forEach(button=>button.addEventListener('click',()=>close()));dialog.addEventListener('cancel',event=>{event.preventDefault();close();});
+  dialog.querySelector('[data-defaults]').addEventListener('click',()=>{if(!confirm('편집 중인 내용을 기본 배너로 바꿀까요? 저장 전에는 취소할 수 있어요.'))return;draft=defaultBoardBanners.map(item=>({...item}));render();message('기본 배너로 바꿨어요. 저장하면 반영됩니다.');});
+  dialog.querySelector('[data-save]').addEventListener('click',async()=>{if(busy)return;try{const items=validateBoardBanners(draft);busy=true;controls();message('저장하고 있어요…');await save(items,base);original=JSON.stringify(draft);dialog.close();onClose?.();}catch(error){message(error.message||'저장하지 못했어요. 다시 시도해 주세요.',true);}finally{busy=false;controls();}});
+  return {get open(){return dialog.open;},show(items,baseline){draft=items.map(item=>({...item}));base=baseline;original=JSON.stringify(draft);message('사진을 바꾸거나 순서를 조정한 뒤 저장하세요.');render();dialog.showModal();},close(){close(true);}};
+}

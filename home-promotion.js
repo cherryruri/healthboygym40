@@ -16,7 +16,7 @@ import { loadPromotions } from "./promotions.js?v=popup-sequence-labels";
     card.className = 'home-promotion-card';
     card.dataset.promotion = item.id;
     card.hidden = true;
-    card.innerHTML = '<div class="home-promotion-panel"><div class="home-promotion-art"><img></div>' +
+    card.innerHTML = '<div class="home-promotion-panel"><a class="home-promotion-art" style="display:block"><img></a>' +
       '<div class="home-promotion-actions"><button type="button" value="close">닫기</button>' +
       '<a>지금 바로 예약하기 <span aria-hidden="true">›</span></a></div></div>' +
       '<div class="home-promotion-dismiss"><button type="button" value="dismiss" aria-pressed="false">' +
@@ -26,8 +26,12 @@ import { loadPromotions } from "./promotions.js?v=popup-sequence-labels";
     const image = card.querySelector('img');
     image.dataset.src = item.image;
     image.alt = item.title;
-    card.querySelector('a').href = item.url;
-    card.querySelector('a').firstChild.textContent = item.buttonLabel + ' ';
+    const actionLink = card.querySelector('.home-promotion-actions a');
+    actionLink.href = item.url;
+    actionLink.firstChild.textContent = item.buttonLabel + ' ';
+    const imageLink = card.querySelector('.home-promotion-art');
+    imageLink.href = item.url;
+    imageLink.setAttribute('aria-label', item.title + ' · ' + item.buttonLabel);
     popup.append(card);
     return card;
   });
@@ -112,7 +116,7 @@ import { loadPromotions } from "./promotions.js?v=popup-sequence-labels";
 
   cards.forEach(card => {
     card.querySelector('button[value="close"]').addEventListener('click', () => closeCard(card));
-    const link = card.querySelector('.home-promotion-actions a');
+    card.querySelectorAll('a').forEach(link => {
     link.addEventListener('click', async event => {
       if (isAdmin) return;
       const kind = card.dataset.promotion;
@@ -126,6 +130,7 @@ import { loadPromotions } from "./promotions.js?v=popup-sequence-labels";
     });
     link.addEventListener('auxclick', event => {
       if (!isAdmin && event.button === 1) void recordTraffic(card.dataset.promotion);
+    });
     });
     const dismiss = card.querySelector('button[value="dismiss"]');
     dismiss.addEventListener('click', () => {

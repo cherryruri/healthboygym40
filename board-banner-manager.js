@@ -1,4 +1,4 @@
-import {bannerVideo,validateBoardBanners,prepareBoardBanner,shiftBanner,defaultBoardBanners} from './board-banner-data.js?v=board-banner2';
+import {bannerVideo,validateBoardBanners,prepareBoardBanner,shiftBanner,defaultBoardBanners} from './board-banner-data.js?v=board-banner3';
 
 export function createBoardBannerManager({save,onClose}){
   const dialog=document.createElement('dialog');dialog.className='board-banner-editor';dialog.setAttribute('aria-labelledby','bbe-title');
@@ -44,3 +44,4 @@ export function createBoardBannerManager({save,onClose}){
   dialog.querySelector('[data-save]').addEventListener('click',async()=>{if(busy)return;try{const items=validateBoardBanners(draft);busy=true;controls();message('저장하고 있어요…');await save(items,base);original=JSON.stringify(draft);dialog.querySelectorAll('video').forEach(video=>video.pause());dialog.close();onClose?.();}catch(error){message(error.message||'저장하지 못했어요. 다시 시도해 주세요.',true);}finally{busy=false;controls();}});
   return {get open(){return dialog.open;},show(items,baseline){draft=items.map(item=>({...item}));base=baseline;original=JSON.stringify(draft);message('사진을 바꾸거나 순서를 조정한 뒤 저장하세요.');render();dialog.showModal();},close(){close(true);}};
 }
+

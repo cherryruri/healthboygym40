@@ -4,6 +4,16 @@ export const defaultBoardBanners = [
   {id:'trainer',title:'트레이너 소개',image:'community-trainer-v1.jpg',url:'index.html#trainer',enabled:true,caption:'목표를 함께하는\n전문가를 만나보세요.',detail:'HEALTHBOYGYM SUNAE · 트레이너 소개'}
 ];
 const localImages=new Set(defaultBoardBanners.map(item=>item.image));
+// Firestore maps may arrive in a different key order from cached snapshots.
+// Preserve array order (banner order), but compare map fields canonically.
+export function boardBannerFingerprint(value){
+  function canonical(item){
+    if(Array.isArray(item))return item.map(canonical);
+    if(item&&typeof item==='object')return Object.fromEntries(Object.keys(item).sort().map(key=>[key,canonical(item[key])]));
+    return item;
+  }
+  return JSON.stringify(canonical(value));
+}
 export function bannerLink(value){
   if(!value)return '';
   try{const url=new URL(value,'https://healthboygym40.com/');if(!['http:','https:'].includes(url.protocol))throw Error();return url.href;}catch{throw Error('연결 주소는 http:// 또는 https:// 웹 주소로 입력해 주세요.');}

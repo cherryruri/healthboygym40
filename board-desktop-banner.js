@@ -1,6 +1,6 @@
 import {doc,getDoc,runTransaction,serverTimestamp} from 'https://www.gstatic.com/firebasejs/11.7.3/firebase-firestore.js';
 import {db,authReady} from './firebase-index.js?v=verified-admin-menu';
-import {defaultBoardBanners,validateBoardBanners} from './board-banner-data.js?v=board-banner2';
+import {boardBannerFingerprint,defaultBoardBanners,validateBoardBanners} from './board-banner-data.js?v=board-banner3';
 
 const media=matchMedia('(min-width:769px)');
 const params=new URLSearchParams(location.search);
@@ -8,7 +8,7 @@ const eligible=!['infoboard','request','teen'].includes(params.get('board'))&&pa
 if(eligible){
   let started=false,hero,adminRow,manager,slides=[],active=0,timer=null,paused=matchMedia('(prefers-reduced-motion:reduce)').matches,hover=false;
   const setting=doc(db,'siteSettings','boardDesktopBanners');
-  const fingerprint=value=>JSON.stringify(value);
+  const fingerprint=boardBannerFingerprint;
   function stop(){clearInterval(timer);timer=null;}
   function syncVideos(){hero?.querySelectorAll('video').forEach(video=>{if(media.matches&&!document.hidden&&!manager?.open&&!video.closest('.bdb-slide').hidden){video.play().catch(()=>{});}else video.pause();});}
   function play(){stop();syncVideos();if(media.matches&&!document.hidden&&!paused&&!hover&&!manager?.open&&slides.length>1&&!hero?.contains(document.activeElement)){const video=hero.querySelector('.bdb-slide:not([hidden]) video');const delay=video?Math.max(6000,Math.min(60000,(video.duration||15)*1000)):6000;timer=setInterval(()=>{show(active+1);play();},delay);}}
@@ -50,7 +50,7 @@ if(eligible){
     open.addEventListener('click',async()=>{
       open.disabled=true;try{
         const latest=await read();
-        if(!manager){const {createBoardBannerManager}=await import('./board-banner-manager.js?v=board-banner2');manager=createBoardBannerManager({save:async(items,baseline)=>{
+        if(!manager){const {createBoardBannerManager}=await import('./board-banner-manager.js?v=board-banner3');manager=createBoardBannerManager({save:async(items,baseline)=>{
           const validated=validateBoardBanners(items);
           await runTransaction(db,async transaction=>{const snapshot=await transaction.get(setting);const current=snapshot.exists()?snapshot.data().slides:defaultBoardBanners;if(fingerprint(current)!==fingerprint(baseline))throw Error('다른 창에서 배너가 변경됐어요. 닫고 다시 열어 주세요.');transaction.set(setting,{slides:validated,updatedAt:serverTimestamp()},{merge:true});});render(validated);
         },onClose:play});}
@@ -63,3 +63,4 @@ if(eligible){
     else{if(!started)void start();else{hero.hidden=!slides.length;if(adminRow)adminRow.hidden=false;document.body.classList.toggle('has-desktop-board-banner',slides.length>0);play();}}
   });document.addEventListener('visibilitychange',play);void start();
 }
+

@@ -46,9 +46,21 @@ export async function prepareBoardBanner(file){
   const bitmap=await createImageBitmap(file);
   try{
     if(!bitmap.width||!bitmap.height||bitmap.width*bitmap.height>80000000)throw Error('이미지 크기가 너무 큽니다. 가로 2560px 정도로 줄여 주세요.');
-    const scale=Math.min(1,2560/bitmap.width,1440/bitmap.height);const canvas=document.createElement('canvas');canvas.width=Math.max(1,Math.round(bitmap.width*scale));canvas.height=Math.max(1,Math.round(bitmap.height*scale));
-    const context=canvas.getContext('2d');context.fillStyle='#111';context.fillRect(0,0,canvas.width,canvas.height);context.drawImage(bitmap,0,0,canvas.width,canvas.height);
-    let data;for(const quality of [.92,.85,.76,.65,.5]){data=canvas.toDataURL('image/jpeg',quality);if(data.length<=240000)return data;}
-    throw Error('이미지 용량을 줄이지 못했어요. 더 단순한 배너나 가로 1920px 사진을 선택해 주세요.');
+    const canvas=document.createElement('canvas');let previousSize='';
+    // Resize from the original bitmap at every step, so repeated encoding
+    // does not accumulate blur. Keep aspect ratio and never upscale uploads.
+    for(const width of [2560,2240,1920,1600,1280,1024,800,640,480]){
+      const scale=Math.min(1,width/bitmap.width,(width*9/16)/bitmap.height);
+      const targetWidth=Math.max(1,Math.round(bitmap.width*scale));
+      const targetHeight=Math.max(1,Math.round(bitmap.height*scale));
+      const size=`${targetWidth}x${targetHeight}`;if(size===previousSize)continue;previousSize=size;
+      canvas.width=targetWidth;canvas.height=targetHeight;
+      const context=canvas.getContext('2d');context.fillStyle='#111';context.fillRect(0,0,canvas.width,canvas.height);context.drawImage(bitmap,0,0,canvas.width,canvas.height);
+      for(const quality of [.92,.84,.74]){
+        const data=canvas.toDataURL('image/jpeg',quality);
+        if(data.startsWith('data:image/jpeg;base64,')&&data.length<=240000)return data;
+      }
+    }
+    throw Error('사진을 처리하지 못했어요. JPG 또는 PNG로 다시 저장한 뒤 선택해 주세요.');
   }finally{bitmap.close();}
 }

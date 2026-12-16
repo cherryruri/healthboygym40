@@ -1,6 +1,6 @@
 import {doc,getDoc,runTransaction,serverTimestamp} from 'https://www.gstatic.com/firebasejs/11.7.3/firebase-firestore.js';
 import {db,authReady} from './firebase-index.js?v=verified-admin-menu';
-import {boardBannerFingerprint,defaultBoardBanners,validateBoardBanners} from './board-banner-data.js?v=board-banner3';
+import {boardBannerFingerprint,defaultBoardBanners,validateBoardBanners} from './board-banner-data.js?v=board-compress6';
 
 const media=matchMedia('(min-width:769px)');
 const params=new URLSearchParams(location.search);
@@ -63,7 +63,7 @@ if(eligible){
     open.addEventListener('click',async()=>{
       open.disabled=true;try{
         const latest=await read();
-        if(!manager){const {createBoardBannerManager}=await import('./board-banner-manager.js?v=board-banner3');manager=createBoardBannerManager({save:async(items,baseline)=>{
+        if(!manager){const {createBoardBannerManager}=await import('./board-banner-manager.js?v=board-compress6');manager=createBoardBannerManager({save:async(items,baseline)=>{
           const validated=validateBoardBanners(items);
           await runTransaction(db,async transaction=>{const snapshot=await transaction.get(setting);const current=snapshot.exists()?snapshot.data().slides:defaultBoardBanners;if(fingerprint(current)!==fingerprint(baseline))throw Error('다른 창에서 배너가 변경됐어요. 닫고 다시 열어 주세요.');transaction.set(setting,{slides:validated,updatedAt:serverTimestamp()},{merge:true});});render(validated);
         },onClose:play});}

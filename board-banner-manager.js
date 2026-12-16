@@ -1,4 +1,4 @@
-import {bannerVideo,validateBoardBanners,prepareBoardBanner,shiftBanner,defaultBoardBanners} from './board-banner-data.js?v=board-banner3';
+import {bannerVideo,validateBoardBanners,prepareBoardBanner,shiftBanner,defaultBoardBanners} from './board-banner-data.js?v=board-compress6';
 
 export function createBoardBannerManager({save,onClose}){
   const dialog=document.createElement('dialog');dialog.className='board-banner-editor';dialog.setAttribute('aria-labelledby','bbe-title');

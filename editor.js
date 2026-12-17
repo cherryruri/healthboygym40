@@ -227,7 +227,7 @@ function updateEditorHeader(){
     const category = getEffectiveCategory(effectiveBoard);
     cancelBtn.href = effectiveBoard === "infoboard"
       ? `board.html?board=infoboard&category=${category}`
-      : "board.html";
+      : (!feedField.hidden&&feedSelect.value==='before_after'?'before-after.html':'board.html');
   }
 }
 
@@ -583,7 +583,7 @@ submitBtn.addEventListener("click", async ()=>{
     }
 
     alert("글이 등록되었습니다.");
-    location.href = category === "request"
+    location.href = !feedField.hidden&&feedSelect.value==='before_after' ? 'before-after.html' : category === "request"
       ? "board.html?board=request&category=request"
       : `board.html?board=${effectiveBoard}&category=${category}`;
   }catch(error){

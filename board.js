@@ -1,4 +1,4 @@
-import {noticeCardMarkup} from './notice-card.js?v=inline5';
+import {noticeCardMarkup} from './notice-card.js?v=clean6';
 import {
   initializeApp,
   getApp,

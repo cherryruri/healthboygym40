@@ -82,7 +82,7 @@ let selectedFeed=feedDefinitions.some(feed=>feed.id===boardParams.get('feed'))?b
 let feedPortal=null;
 function isFeedPortalMode(){return currentBoard==='free'&&matchMedia('(min-width:769px)').matches;}
 function syncFeedPortal(){
- const enabled=isFeedPortalMode();document.body.classList.toggle('feed-portal-mode',enabled);document.body.classList.toggle('feed-results-closed',enabled&&!selectedFeed);
+ const enabled=isFeedPortalMode();document.body.classList.toggle('feed-portal-mode',enabled);document.body.classList.remove('feed-results-closed');
  if(enabled&&!feedPortal)feedPortal=createFeedPortal({db,toolbar:document.querySelector('.board-toolbar'),onSelect:id=>{selectedFeed=id;currentPage=1;if(boardSearch)boardSearch.value='';const url=new URL(location.href);url.searchParams.set('feed',id);history.replaceState(null,'',url);renderPage(1);},onWrite:id=>{location.href='editor.html?board=free&feed='+id;}});
  feedPortal?.update({enabled,selected:selectedFeed,admin:isAdmin(),posts:allPosts});return enabled;
 }
@@ -783,7 +783,7 @@ function getVisiblePosts(){
   const search = boardSearch ? boardSearch.value.trim().toLowerCase() : "";
   const meta = getMeta();
 
-  if(isFeedPortalMode())return allPosts.filter(({data})=>isPublicFeedPost(data)&&selectedFeed&&feedForPost(data)===selectedFeed&&(!search||String(data.title||'').toLowerCase().includes(search)||String(data.content||'').toLowerCase().includes(search)));
+  if(isFeedPortalMode())return allPosts.filter(({data})=>isPublicFeedPost(data)&&(!selectedFeed||feedForPost(data)===selectedFeed)&&(!search||String(data.title||'').toLowerCase().includes(search)||String(data.content||'').toLowerCase().includes(search)));
   return allPosts.filter(({ data })=>{
     const category = getPostCategory(data);
     const isRequest = category === "request";
@@ -835,7 +835,7 @@ function renderPage(page){
   if(!postList) return;
 
   postList.innerHTML = "";
-  if(syncFeedPortal()&&!selectedFeed){if(paginationContainer)paginationContainer.replaceChildren();return;}
+  syncFeedPortal();
 
   renderCinemaNotices();
   const meta = getMeta();

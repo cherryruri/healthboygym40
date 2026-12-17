@@ -1,4 +1,4 @@
-import{createFeedPortal}from'./board-feed-portal.js?v=feed12';
+import{createFeedPortal}from'./board-feed-portal.js?v=cover13';
 import{feedDefinitions,feedForPost,isPublicFeedPost}from'./board-feed-data.js?v=feed12';
 import {noticeCardMarkup} from './notice-card.js?v=grid7';
 import {

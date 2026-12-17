@@ -78,7 +78,9 @@ let currentCategory =
           ? "notice"
           : "all";
 let allPosts = [];
+const beforeAfterPage=location.pathname.endsWith('/before-after.html');
 let selectedFeed=feedDefinitions.some(feed=>feed.id===boardParams.get('feed'))?boardParams.get('feed'):null;
+if(beforeAfterPage)selectedFeed='before_after';
 let feedPortal=null;
 function isFeedPortalMode(){return currentBoard==='free'&&matchMedia('(min-width:769px)').matches;}
 function syncFeedPortal(){
@@ -783,6 +785,7 @@ function getVisiblePosts(){
   const search = boardSearch ? boardSearch.value.trim().toLowerCase() : "";
   const meta = getMeta();
 
+  if(beforeAfterPage)return allPosts.filter(({data})=>isPublicFeedPost(data)&&feedForPost(data)==='before_after'&&(!search||String(data.title||'').toLowerCase().includes(search)||String(data.content||'').toLowerCase().includes(search)));
   if(isFeedPortalMode())return allPosts.filter(({data})=>isPublicFeedPost(data)&&(!selectedFeed||feedForPost(data)===selectedFeed)&&(!search||String(data.title||'').toLowerCase().includes(search)||String(data.content||'').toLowerCase().includes(search)));
   return allPosts.filter(({ data })=>{
     const category = getPostCategory(data);

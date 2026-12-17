@@ -1,3 +1,4 @@
+import{feedDefinitions,feedForPost}from'./board-feed-data.js?v=feed12';
 import { setupEditorTools } from './editor-tools.js?v=editor-files1';
 import {createNoticeDesigner} from './notice-card.js?v=grid7';
 import {
@@ -76,6 +77,11 @@ const board = params.get("board") || "free";
 const categoryParam = params.get("category") || "";
 const editId = params.get("id");
 let customCategories = {public:[], info:[]};
+const feedField=document.createElement('label');feedField.className='editor-category-field';feedField.innerHTML='<span>기본 피드</span><select aria-label="기본 피드 분류"></select>';
+const feedSelect=feedField.querySelector('select');feedDefinitions.forEach(feed=>feedSelect.add(new Option(feed.label,feed.id)));
+feedSelect.value=feedDefinitions.some(feed=>feed.id===params.get('feed'))?params.get('feed'):'events';categoryField.before(feedField);
+feedSelect.addEventListener('change',()=>{if(editorBoardName)editorBoardName.textContent=feedDefinitions.find(feed=>feed.id===feedSelect.value).label;});
+
 const noticeDesigner=createNoticeDesigner({host:thumbnailField,getImage:()=>thumbnailDataUrl,getTitle:()=>titleInput.value,isVisible:()=>isAdmin()&&['free','noticeboard','news'].includes(getEffectiveBoard())&&getEffectiveCategory(getEffectiveBoard())!=='request'});
 titleInput.addEventListener('input',()=>noticeDesigner.refresh());
 
@@ -190,6 +196,7 @@ function getLegacyBoard(boardName, category){
 
 function updateEditorHeader(){
   const effectiveBoard = getEffectiveBoard();
+  feedField.hidden=!['free','noticeboard','news'].includes(effectiveBoard)||getEffectiveCategory(effectiveBoard)==='request';
   noticeDesigner.refresh();
 
   if(editorBoardName){
@@ -215,6 +222,7 @@ function updateEditorHeader(){
     categoryField.hidden = !["infoboard","free"].includes(effectiveBoard) || categoryParam === "request" || loadedCategory === "request";
   }
 
+  if(!feedField.hidden){categoryField.hidden=true;if(editorBoardName)editorBoardName.textContent=feedDefinitions.find(feed=>feed.id===feedSelect.value).label;}
   if(cancelBtn){
     const category = getEffectiveCategory(effectiveBoard);
     cancelBtn.href = effectiveBoard === "infoboard"
@@ -506,6 +514,7 @@ submitBtn.addEventListener("click", async ()=>{
   try{attachments = attachmentEditor.get();}catch(error){alert(error.message);return;}
 
   const payload = {
+    ...(!feedField.hidden&&isAdmin()?{feed:feedSelect.value}:{}),
     ...(isAdmin()&&['free','noticeboard','news'].includes(effectiveBoard)?{cardDesign:noticeDesigner.get()}:{}),
     attachments,
     board: effectiveBoard,
@@ -646,6 +655,7 @@ async function loadPostForEdit(){
 
   const post = snap.data();
   loadedBoard = post.board || board;
+  feedSelect.value=feedForPost(post);
   loadedCategory = post.category || null;
 
   syncCategoryOptions();

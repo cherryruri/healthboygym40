@@ -34,6 +34,7 @@ export function validateBoardBanners(items){
     if(caption.length>120||detail.length>180)throw Error('큰 제목은 120자, 보조 문구는 180자 이내로 입력해 주세요.');
     result.caption=caption;result.detail=detail;result.video=bannerVideo(String(item.video||'').trim());
     if(item.mediaType==='video'&&!result.video)throw Error('새 영상 배너에 MP4 또는 WebM 주소를 입력해 주세요.');
+    if(item.textStyle)result.textStyle=normalizeBannerTextStyle(item.textStyle);
     result.mediaType=result.video?'video':'image';
     return result;
   });
@@ -64,3 +65,17 @@ export async function prepareBoardBanner(file){
     throw Error('사진을 처리하지 못했어요. JPG 또는 PNG로 다시 저장한 뒤 선택해 주세요.');
   }finally{bitmap.close();}
 }
+export function bannerTextRuns(value,limit){
+ if(!Array.isArray(value))return [];let remaining=limit;const runs=[];
+ for(const item of value.slice(0,240)){if(!item||typeof item.text!=='string'||remaining<=0)continue;const text=item.text.slice(0,remaining);remaining-=text.length;if(!text)continue;const weight=[300,400,500,600,700,750,800,900].includes(Number(item.weight))?Number(item.weight):null;const last=runs[runs.length-1];if(last&&last.weight===weight)last.text+=text;else runs.push({text,weight});}return runs;
+}
+export function normalizeBannerTextStyle(value={}){
+ if(!value||typeof value!=='object')value={};const n=(v,f,min,max)=>Number.isFinite(Number(v))?Math.max(min,Math.min(max,Number(v))):f;
+ return {captionSize:n(value.captionSize,76,24,110),detailSize:n(value.detailSize,14,10,30),captionWeight:n(value.captionWeight,750,300,900),detailWeight:n(value.detailWeight,400,300,900),captionRuns:bannerTextRuns(value.captionRuns,120),detailRuns:bannerTextRuns(value.detailRuns,180)};
+}
+export function bannerTextHTML(text,runs=[]){
+ const escape=value=>String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ if(runs.map(run=>run.text).join('')!==text)return escape(text);
+ return runs.map(run=>run.weight?'<span class="bdb-word" style="--bdb-word-weight:'+run.weight+'">'+escape(run.text)+'</span>':escape(run.text)).join('');
+}
+export function applyBannerTextStyle(element,item){const style=normalizeBannerTextStyle(item.textStyle);for(const key of ['captionSize','detailSize','captionWeight','detailWeight'])element.style.setProperty('--bdb-'+key.replace(/[A-Z]/g,letter=>'-'+letter.toLowerCase()),style[key]);return style;}

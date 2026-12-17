@@ -1,3 +1,5 @@
+import{createFeedPortal}from'./board-feed-portal.js?v=feed12';
+import{feedDefinitions,feedForPost,isPublicFeedPost}from'./board-feed-data.js?v=feed12';
 import {noticeCardMarkup} from './notice-card.js?v=grid7';
 import {
   initializeApp,
@@ -76,8 +78,16 @@ let currentCategory =
           ? "notice"
           : "all";
 let allPosts = [];
+let selectedFeed=feedDefinitions.some(feed=>feed.id===boardParams.get('feed'))?boardParams.get('feed'):null;
+let feedPortal=null;
+function isFeedPortalMode(){return currentBoard==='free'&&matchMedia('(min-width:769px)').matches;}
+function syncFeedPortal(){
+ const enabled=isFeedPortalMode();document.body.classList.toggle('feed-portal-mode',enabled);document.body.classList.toggle('feed-results-closed',enabled&&!selectedFeed);
+ if(enabled&&!feedPortal)feedPortal=createFeedPortal({db,toolbar:document.querySelector('.board-toolbar'),onSelect:id=>{selectedFeed=id;currentPage=1;if(boardSearch)boardSearch.value='';const url=new URL(location.href);url.searchParams.set('feed',id);history.replaceState(null,'',url);renderPage(1);},onWrite:id=>{location.href='editor.html?board=free&feed='+id;}});
+ feedPortal?.update({enabled,selected:selectedFeed,admin:isAdmin(),posts:allPosts});return enabled;
+}
 
-function getPostsPerPage(){ return matchMedia("(min-width:769px)").matches ? 15 : 20; }
+function getPostsPerPage(){ return isFeedPortalMode()?20:matchMedia("(min-width:769px)").matches?15:20; }
 const postList = document.getElementById("postList");
 const noticeList = document.getElementById("noticeList");
 const paginationContainer = document.getElementById("pagination");
@@ -661,6 +671,7 @@ if(writeBtn){
 updateBoardInfo();
 
 function getWriteQueryString(){
+  if(isFeedPortalMode())return 'board=free&feed='+(selectedFeed||'events');
   if(currentBoard === "free" && isCustomCategory(currentCategory)){
     return "board=free&category=" + encodeURIComponent(currentCategory);
   }
@@ -732,6 +743,7 @@ async function loadPosts(){
   if(!postList) return;
 
   postList.innerHTML = "";
+
   if(noticeList) noticeList.innerHTML = "";
   if(paginationContainer) paginationContainer.innerHTML = "";
 
@@ -771,6 +783,7 @@ function getVisiblePosts(){
   const search = boardSearch ? boardSearch.value.trim().toLowerCase() : "";
   const meta = getMeta();
 
+  if(isFeedPortalMode())return allPosts.filter(({data})=>isPublicFeedPost(data)&&selectedFeed&&feedForPost(data)===selectedFeed&&(!search||String(data.title||'').toLowerCase().includes(search)||String(data.content||'').toLowerCase().includes(search)));
   return allPosts.filter(({ data })=>{
     const category = getPostCategory(data);
     const isRequest = category === "request";
@@ -822,6 +835,7 @@ function renderPage(page){
   if(!postList) return;
 
   postList.innerHTML = "";
+  if(syncFeedPortal()&&!selectedFeed){if(paginationContainer)paginationContainer.replaceChildren();return;}
 
   renderCinemaNotices();
   const meta = getMeta();
@@ -887,7 +901,7 @@ function renderDesktopPosts(posts){
 
 matchMedia('(min-width:769px)').addEventListener('change',()=>{
   currentPage=1;
-  if(allPosts.length)renderPage(currentPage);
+  renderPage(currentPage);
 });
 
 function renderOfficialPosts(posts){

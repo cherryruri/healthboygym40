@@ -114,6 +114,7 @@
       ['traffic.html','ANALYTICS','방문 통계'],
       ['popup-manager.html','POPUPS','팝업 관리'],
       ['board.html','COMMUNITY','공지문/자유게시판'],
+      ['before-after.html','BEFORE & AFTER','회원님 비포 애프터'],
       ['login.html','LOGIN','로그인'],
 
     ];
@@ -168,6 +169,7 @@
       });
 
     const links = Array.from(menu.querySelectorAll("a"));
+    if(!menu.querySelector('a[href="before-after.html"]')){const item=document.createElement('li');item.innerHTML='<a href="before-after.html">회원님 비포 애프터</a>';menu.querySelector('a[href="board.html"]')?.closest('li')?.after(item);}
     const hasBoard = links.some(link=>link.getAttribute("href") === "board.html");
     const hasNotice = links.some(link=>link.getAttribute("href") === "board.html?board=noticeboard");
     const hasInfoBoard = links.some(link=>link.getAttribute("href") === "board.html?board=infoboard");

@@ -1,0 +1,24 @@
+
+@media(min-width:769px){
+html body.desktop-board.desktop-board.desktop-board.desktop-board.feed-portal-mode,
+html body.desktop-board.desktop-board.desktop-board.desktop-board.feed-portal-mode .board-page,
+html body.desktop-board.desktop-board.desktop-board.desktop-board.feed-portal-mode .board-content-shell,
+html body.desktop-board.desktop-board.desktop-board.desktop-board.feed-portal-mode .board-table{background:#050505!important;color:#fff!important;border-color:transparent!important}
+body.feed-portal-mode .feed-results-heading{margin:55px 0 0;padding:0;border:0;height:0;overflow:hidden;scroll-margin-top:100px}
+body.feed-portal-mode .feed-results-heading>*{display:none!important}
+html body.desktop-board.desktop-board.desktop-board.desktop-board.feed-portal-mode .board-menu-panel,
+html body.desktop-board.desktop-board.desktop-board.desktop-board.feed-portal-mode .board-toolbar #writeBtn{display:none!important}
+html body.desktop-board.desktop-board.desktop-board.desktop-board.feed-portal-mode .board-toolbar{border:0!important;padding:0!important;margin:0 0 28px!important;display:flex!important;justify-content:flex-end!important;background:transparent!important}
+html body.desktop-board.desktop-board.desktop-board.desktop-board.feed-portal-mode .board-bottom{display:flex!important;justify-content:flex-end!important;width:100%!important;padding:0!important;background:transparent!important;border:0!important}
+html body.desktop-board.desktop-board.desktop-board.desktop-board.feed-portal-mode .board-search-field{background:#151515!important;border:1px solid #3a3a3a!important;border-radius:0!important;width:min(100%,320px)!important}
+html body.desktop-board.desktop-board.desktop-board.desktop-board.feed-portal-mode #boardSearch{background:transparent!important;color:#fff!important;border:0!important;box-shadow:none!important}
+body.feed-portal-mode #boardSearch::placeholder{color:#999!important}
+body.feed-portal-mode .board-search-field i{filter:invert(1)}
+body.feed-portal-mode .feed-portal-intro p{color:#aaa}
+body.feed-portal-mode .feed-primary-card[aria-pressed=true],body.feed-portal-mode .feed-primary-card:focus-visible{outline-color:#fff}
+body.feed-portal-mode .board-empty{background:transparent!important;color:#aaa!important;border-color:#333!important}
+body.feed-portal-mode #pagination button{background:#111!important;color:#ddd!important;border-color:#333!important}
+body.feed-portal-mode #pagination button.active{background:#fff!important;color:#111!important}
+/* Keep the opening state free of a second empty results area. */
+html body.desktop-board.desktop-board.desktop-board.desktop-board.feed-portal-mode.feed-results-closed .board-toolbar{display:none!important}
+}

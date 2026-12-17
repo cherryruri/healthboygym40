@@ -1,3 +1,4 @@
+import {noticeCardMarkup} from './notice-card.js?v=portrait1';
 import {
   initializeApp,
   getApp,
@@ -857,6 +858,8 @@ function renderPage(page){
 function renderDesktopPosts(posts){
   const grid=document.createElement('div');
   grid.className='square-post-grid';
+  const portrait=matchMedia('(min-width:769px)').matches&&['free','noticeboard','news'].includes(currentBoard);
+  if(portrait)grid.classList.add('notice-poster-grid');
   posts.forEach(({id,data})=>{
     const card=document.createElement('a');
     card.className='square-post-card';
@@ -865,6 +868,7 @@ function renderDesktopPosts(posts){
     const image = isInfo && isAdmin() && data.board === "infoboard" ? getPostThumbnail(data) : getPublicPostThumbnail(data);
     const label=isInfo || isCustomCategory(getPostCategory(data)) ? escapeHTML(getPostCategoryLabel(data)) : getPostCategory(data)==='notice'||data.isNotice?'공지문':'전체게시판';
     card.innerHTML='<div class="square-post-image">'+(image?'<img src="'+escapeHTML(image)+'" alt="" loading="lazy" decoding="async">':'<span>HEALTHBOYGYM</span>')+'</div><div class="square-post-copy"><small>'+label+'</small><h2>'+escapeHTML(data.title||'제목 없음')+'</h2><time>'+formatDate(data)+'</time></div>';
+    if(portrait)card.innerHTML=noticeCardMarkup({image,title:data.title,date:formatDate(data),label:getPostCategory(data)==='notice'||data.isNotice?'NOTICE':'COMMUNITY',design:data.cardDesign});
     card.addEventListener('click',event=>{if(!canOpenPost(data)){event.preventDefault();openPost(id,data);}});
     grid.appendChild(card);
     if(isInfo && isAdmin() && data.board === "infoboard" && data.hasInfoThumbnail){

@@ -1,4 +1,5 @@
 import { setupEditorTools } from './editor-tools.js?v=editor-files1';
+import {createNoticeDesigner} from './notice-card.js?v=portrait1';
 import {
   initializeApp,
   getApp,
@@ -69,6 +70,8 @@ const board = params.get("board") || "free";
 const categoryParam = params.get("category") || "";
 const editId = params.get("id");
 let customCategories = {public:[], info:[]};
+const noticeDesigner=createNoticeDesigner({host:thumbnailField,getImage:()=>thumbnailDataUrl,getTitle:()=>titleInput.value,isVisible:()=>isAdmin()&&['free','noticeboard','news'].includes(getEffectiveBoard())&&getEffectiveCategory(getEffectiveBoard())!=='request'});
+titleInput.addEventListener('input',()=>noticeDesigner.refresh());
 
 const boardNames = {
   free: "자유게시판",
@@ -181,6 +184,7 @@ function getLegacyBoard(boardName, category){
 
 function updateEditorHeader(){
   const effectiveBoard = getEffectiveBoard();
+  noticeDesigner.refresh();
 
   if(editorBoardName){
     const category = getEffectiveCategory(effectiveBoard);
@@ -249,6 +253,7 @@ async function saveInfoPost(postRef, payload, editing){
 
 function setThumbnailPreview(dataUrl){
   thumbnailDataUrl = dataUrl || "";
+  noticeDesigner.refresh();
 
   if(thumbnailPreview){
     thumbnailPreview.hidden = !thumbnailDataUrl;
@@ -272,16 +277,24 @@ function readImageAsDataUrl(file){
       const image = new Image();
 
       image.onload = ()=>{
+        const isPortraitCard=['free','noticeboard','news'].includes(getEffectiveBoard());
         const crop = Math.min(image.width, image.height);
-        const size = Math.min(800, crop);
+        const scale=Math.min(1,1600/Math.max(image.width,image.height));
+        const width=isPortraitCard?Math.max(1,Math.round(image.width*scale)):Math.min(800,crop);
+        const height=isPortraitCard?Math.max(1,Math.round(image.height*scale)):width;
         const canvas = document.createElement("canvas");
-        canvas.width = size;
-        canvas.height = size;
+        canvas.width = width;
+        canvas.height = height;
         const ctx = canvas.getContext("2d");
         ctx.fillStyle = "#fff";
-        ctx.fillRect(0, 0, size, size);
-        ctx.drawImage(image, (image.width-crop)/2, (image.height-crop)/2, crop, crop, 0, 0, size, size);
-        resolve(canvas.toDataURL("image/jpeg", 0.84));
+        ctx.fillRect(0, 0, width, height);
+        if(isPortraitCard)ctx.drawImage(image,0,0,width,height);
+        else ctx.drawImage(image,(image.width-crop)/2,(image.height-crop)/2,crop,crop,0,0,width,height);
+        for(const quality of [.9,.8,.68,.55]){const result=canvas.toDataURL('image/jpeg',quality);if(result.length<=500000){resolve(result);return;}}
+        canvas.width=Math.max(1,Math.round(width*.65));canvas.height=Math.max(1,Math.round(height*.65));ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);
+        if(isPortraitCard)ctx.drawImage(image,0,0,canvas.width,canvas.height);
+        else ctx.drawImage(image,(image.width-crop)/2,(image.height-crop)/2,crop,crop,0,0,canvas.width,canvas.height);
+        resolve(canvas.toDataURL('image/jpeg',.7));
       };
 
       image.onerror = reject;
@@ -487,6 +500,7 @@ submitBtn.addEventListener("click", async ()=>{
   try{attachments = attachmentEditor.get();}catch(error){alert(error.message);return;}
 
   const payload = {
+    ...(isAdmin()&&['free','noticeboard','news'].includes(effectiveBoard)?{cardDesign:noticeDesigner.get()}:{}),
     attachments,
     board: effectiveBoard,
     title,
@@ -634,6 +648,7 @@ async function loadPostForEdit(){
 
 
   titleInput.value = post.title || "";
+  noticeDesigner.load(post.cardDesign);
   contentBox.innerHTML = post.content || "";
   attachmentEditor.load(post.attachments || []);
   if(post.board === "infoboard" && post.hasInfoThumbnail && isAdmin()){

@@ -1,5 +1,5 @@
 import { setupEditorTools } from './editor-tools.js?v=editor-files1';
-import {createNoticeDesigner} from './notice-card.js?v=drag2';
+import {createNoticeDesigner} from './notice-card.js?v=type3';
 import {
   initializeApp,
   getApp,

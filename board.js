@@ -1,4 +1,4 @@
-import {noticeCardMarkup} from './notice-card.js?v=drag2';
+import {noticeCardMarkup} from './notice-card.js?v=type3';
 import {
   initializeApp,
   getApp,

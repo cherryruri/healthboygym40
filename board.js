@@ -227,6 +227,7 @@ function categoryScope(){
 }
 
 function getMeta(){
+  if(beforeAfterPage)return {...boardMeta.free,title:'회원님 비포 애프터',desc:''};
   const meta = boardMeta[currentBoard] || boardMeta.free;
   const scope = categoryScope();
   if(!scope) return meta;
@@ -673,6 +674,7 @@ if(writeBtn){
 updateBoardInfo();
 
 function getWriteQueryString(){
+  if(beforeAfterPage)return 'board=free&feed=before_after';
   if(isFeedPortalMode())return 'board=free&feed='+(selectedFeed||'events');
   if(currentBoard === "free" && isCustomCategory(currentCategory)){
     return "board=free&category=" + encodeURIComponent(currentCategory);

@@ -22,3 +22,4 @@ body.feed-portal-mode #pagination button.active{background:#fff!important;color:
 /* Keep the opening state free of a second empty results area. */
 html body.desktop-board.desktop-board.desktop-board.desktop-board.feed-portal-mode.feed-results-closed .board-toolbar{display:none!important}
 }
+@media(min-width:769px){body.feed-portal-mode .board-toolbar #writeBtn{visibility:hidden!important;position:absolute!important;pointer-events:none!important}}

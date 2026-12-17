@@ -36,3 +36,5 @@ html body .board-desktop-banner .bdb-pause:focus-visible{clip-path:none;width:au
 html body.desktop-board.desktop-board.desktop-board.desktop-board:is([data-board="free"],[data-board="noticeboard"],[data-board="news"]) .board-header{display:none!important;margin:0!important}
 html body .bbe-preview-frame img.bbe-preview,html body .bbe-preview-frame .bbe-preview{aspect-ratio:5/2}
 }
+/* Match the reference desktop hero height instead of growing with ultrawide screens. */
+@media(min-width:769px){html body .board-desktop-banner .bdb-stage{height:clamp(360px,50.6vw,640px);min-height:0;max-height:calc(100dvh - 160px);aspect-ratio:auto}}

@@ -1,5 +1,5 @@
 import { setupEditorTools } from './editor-tools.js?v=editor-files1';
-import {createNoticeDesigner} from './notice-card.js?v=type3';
+import {createNoticeDesigner} from './notice-card.js?v=wrap4';
 import {
   initializeApp,
   getApp,
@@ -48,7 +48,13 @@ let thumbnailDataUrl = "";
 let loadedBoard = null;
 let loadedCategory = null;
 
-const titleInput = document.getElementById("postTitle");
+let titleInput = document.getElementById("postTitle");
+if(titleInput.tagName==='INPUT'){
+  const multiline=document.createElement('textarea');
+  for(const attribute of titleInput.attributes)if(attribute.name!=='type')multiline.setAttribute(attribute.name,attribute.value);
+  multiline.rows=2;multiline.value=titleInput.value;multiline.setAttribute('aria-label','게시글 제목 · Enter로 줄바꿈');
+  titleInput.replaceWith(multiline);titleInput=multiline;
+}
 const contentBox = document.getElementById("postContent");
 const submitBtn = document.getElementById("submitPost");
 const editorBoardName = document.getElementById("editorBoardName");

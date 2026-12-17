@@ -6,7 +6,7 @@ const css=document.createElement('link');css.rel='stylesheet';css.href=new URL('
 export function createFeedPortal({db,toolbar,onSelect,onWrite}){
  const ref=doc(db,'siteSettings','boardFeedCovers');let covers=normalizeFeedCovers(),raw={},designs=normalizeFeedDesigns(),rawDesigns={},selected=null,admin=false,posts=[];
  const section=document.createElement('section');section.className='feed-portal';section.setAttribute('aria-label','기본 피드 선택');
- const intro=document.createElement('div');intro.className='feed-portal-intro';intro.innerHTML='<p>관심 있는 소식을 선택해 보세요.</p>';
+ const intro=document.createElement('div');intro.className='feed-portal-intro';intro.innerHTML='';
  const edit=document.createElement('button');edit.type='button';edit.textContent='기본 피드 꾸미기';edit.hidden=true;const write=document.createElement('button');write.type='button';write.textContent='글쓰기';write.hidden=true;write.addEventListener('click',()=>onWrite(selected||'events'));intro.append(edit,write);
  const grid=document.createElement('div');grid.className='feed-primary-grid';section.append(intro,grid);toolbar.before(section);
  const heading=document.createElement('div');heading.className='feed-results-heading';heading.tabIndex=-1;heading.hidden=true;toolbar.before(heading);

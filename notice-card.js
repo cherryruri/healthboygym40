@@ -1,5 +1,5 @@
 const stylesheet = document.createElement('link');
-stylesheet.rel='stylesheet';stylesheet.href=new URL('./notice-card.css?v=inline5',import.meta.url).href;document.head.append(stylesheet);
+stylesheet.rel='stylesheet';stylesheet.href=new URL('./notice-card.css?v=grid7',import.meta.url).href;document.head.append(stylesheet);
 const escape=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const number=(value,fallback,min,max)=>Number.isFinite(Number(value))?Math.max(min,Math.min(max,Number(value))):fallback;
 export function normalizeNoticeRuns(value,limit){
@@ -24,7 +24,7 @@ export function normalizeNoticeDesign(value={}){
 export function noticeCardMarkup({image='',title='',date='',label='공지문',design={}}){
   const d=normalizeNoticeDesign(design);
   const safeImage=/^(https:\/\/|data:image\/(?:png|jpe?g|webp|gif);base64,)/i.test(image)?image:'';
-  return `<div class="notice-poster" data-position="${d.position}" style="--poster-shade:${d.shade/100};--poster-x:${d.x}%;--poster-y:${d.y}%;--poster-zoom:${d.zoom};--poster-title-size:${d.titleSize}px;--poster-title-scale:${d.titleSize};--poster-title-weight:${d.titleWeight};--poster-description-size:${d.descriptionSize}px;--poster-description-scale:${d.descriptionSize};--poster-description-weight:${d.descriptionWeight};text-align:${d.align}">${safeImage?`<img src="${escape(safeImage)}" alt="" loading="lazy" decoding="async">`:'<span class="notice-poster-placeholder" aria-hidden="true">H</span>'}<div class="notice-poster-shade"></div><div class="notice-poster-copy"><small>${escape(label)}</small><h2>${noticeStyledText(d.title||title||'공지사항',d.titleRuns)}</h2>${d.description?`<p>${noticeStyledText(d.description,d.descriptionRuns)}</p>`:''}<time>${escape(date)}</time></div></div>`;
+  return `<div class="notice-poster" data-position="${d.position}" style="--poster-shade:${d.shade/100};--poster-x:${d.x}%;--poster-y:${d.y}%;--poster-zoom:${d.zoom};--poster-title-size:${d.titleSize}px;--poster-title-scale:${d.titleSize};--poster-title-weight:${d.titleWeight};--poster-description-size:${d.descriptionSize}px;--poster-description-scale:${d.descriptionSize};--poster-description-weight:${d.descriptionWeight};text-align:${d.align}">${safeImage?`<img src="${escape(safeImage)}" alt="" loading="lazy" decoding="async">`:'<span class="notice-poster-placeholder" aria-hidden="true">H</span>'}<div class="notice-poster-shade"></div><div class="notice-poster-copy"><small>${escape(label)}</small><h2>${noticeStyledText(d.title||title||'공지사항',d.titleRuns)}</h2>${d.description?`<p>${noticeStyledText(d.description,d.descriptionRuns)}</p>`:''}</div></div>`;
 }
 export function createNoticeDesigner({host,getImage,getTitle,isVisible}){
   const section=document.createElement('section');section.className='notice-designer';

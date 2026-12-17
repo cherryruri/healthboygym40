@@ -20,3 +20,19 @@ html body.has-desktop-board-banner.desktop-board.desktop-board.desktop-board.des
 @media(min-width:769px){.bdb-has-copy img,.bdb-has-copy video{opacity:.5}.bdb-has-copy::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#0007,transparent);pointer-events:none}.bbe-preview-frame video{position:relative;z-index:1}.bbe-live-copy{z-index:2}.bbe-preview-frame video[hidden]{display:none!important}.bdb-copy p:empty{display:none}}
 /* PC photos fill the banner while preserving their original aspect ratio. */
 @media(min-width:769px){.board-desktop-banner .bdb-slide .bdb-art>img{object-fit:cover;object-position:center center}.bbe-preview-frame img.bbe-preview{object-fit:cover;object-position:center center;aspect-ratio:8/3}.bbe-intro p::after{content:"사진은 크기와 비율에 관계없이 중앙 기준으로 확대되며, 가장자리가 일부 잘릴 수 있습니다.";display:block;margin-top:6px;color:#555}}
+/* PC banner: discreet arrows and centered pagination. */
+@media(min-width:769px){
+html body .board-desktop-banner .bdb-stage{aspect-ratio:5/2;min-height:300px;max-height:calc(100vh - 150px)}
+html body .board-desktop-banner .bdb-arrow{top:calc(50% - 24px);width:44px;height:44px;background:transparent;border:0;border-radius:0;padding:0;font-size:0!important;opacity:.9;transition:opacity .2s}
+html body .board-desktop-banner .bdb-prev{left:clamp(16px,2vw,40px)}html body .board-desktop-banner .bdb-next{right:clamp(16px,2vw,40px)}
+html body .board-desktop-banner .bdb-arrow::before{content:'';display:block;width:8px;height:8px;border-left:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:rotate(45deg);margin:auto}
+html body .board-desktop-banner .bdb-next::before{transform:rotate(225deg)}html body .board-desktop-banner .bdb-arrow:hover{background:transparent;opacity:1}
+html body .board-desktop-banner .bdb-controls{height:48px;gap:0;background:#050505;position:relative}
+html body .board-desktop-banner .bdb-dots{gap:0;align-items:center}html body .board-desktop-banner .bdb-dots button{width:18px;height:32px}
+html body .board-desktop-banner .bdb-dots button::after{width:4px;height:4px;background:#666}html body .board-desktop-banner .bdb-dots button[aria-pressed=true]::after{width:5px;height:5px;background:#fff}
+html body .board-desktop-banner .bdb-counter{display:none}
+html body .board-desktop-banner .bdb-pause{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);padding:0;border:0;white-space:nowrap}
+html body .board-desktop-banner .bdb-pause:focus-visible{clip-path:none;width:auto;height:auto;right:20px;bottom:10px;padding:5px 9px;background:#111;border:1px solid #aaa}
+html body.desktop-board.desktop-board.desktop-board.desktop-board:is([data-board="free"],[data-board="noticeboard"],[data-board="news"]) .board-header{display:none!important;margin:0!important}
+html body .bbe-preview-frame img.bbe-preview,html body .bbe-preview-frame .bbe-preview{aspect-ratio:5/2}
+}

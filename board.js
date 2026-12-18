@@ -1,3 +1,4 @@
+import {renderComparisons} from './before-after-cards.js?v=compare18';
 import{createFeedPortal}from'./board-feed-portal.js?v=cover13';
 import{feedDefinitions,feedForPost,isPublicFeedPost}from'./board-feed-data.js?v=feed12';
 import {noticeCardMarkup} from './notice-card.js?v=grid7';
@@ -858,7 +859,7 @@ function renderPage(page){
   const endIndex = Math.min(startIndex + getPostsPerPage(), posts.length);
   const pagePosts = posts.slice(startIndex, endIndex);
 
-  if(currentBoard === "infoboard" || isCustomCategory(currentCategory) || (matchMedia("(min-width:769px)").matches && !["request","teen"].includes(currentBoard))){
+  if(beforeAfterPage){renderComparisons(postList,pagePosts,canOpenPost,openPost);}else if(currentBoard === "infoboard" || isCustomCategory(currentCategory) || (matchMedia("(min-width:769px)").matches && !["request","teen"].includes(currentBoard))){
     renderDesktopPosts(pagePosts, page);
   }else if(document.body.classList.contains("cinema-mobile")){
     renderCinemaRows(pagePosts);

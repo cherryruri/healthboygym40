@@ -1,4 +1,4 @@
-import {createComparisonEditor} from './before-after-editor.js?v=freecrop19';
+import {createComparisonEditor} from './before-after-editor.js?v=member20';
 import{feedDefinitions,feedForPost}from'./board-feed-data.js?v=feed12';
 import { setupEditorTools } from './editor-tools.js?v=editor-files1';
 import {createNoticeDesigner} from './notice-card.js?v=grid7';
@@ -499,7 +499,7 @@ submitBtn.addEventListener("click", async ()=>{
     return;
   }
 
-  let comparison=null;try{if(!feedField.hidden&&feedSelect.value==='before_after')comparison=comparisonEditor.get();}catch(error){alert(error.message);return;}
+  let comparison=null;try{if(!feedField.hidden&&feedSelect.value==='before_after')comparison=await comparisonEditor.getAsync();}catch(error){alert(error.message);return;}
   const title = titleInput.value.trim()||(comparison?comparison.member+' 회원님 비포 애프터':'');
   const content = contentBox.innerHTML.trim();
   const isOfficial = officialBoards.has(effectiveBoard);

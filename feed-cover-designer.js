@@ -1,6 +1,6 @@
 import {createNoticeDesigner,normalizeNoticeDesign,noticeCardMarkup} from './notice-card.js?v=cover13';
 export function normalizeFeedDesigns(value={}){
- return Object.fromEntries(['events','before_after','news'].map(id=>[id,{...normalizeNoticeDesign(value?.[id]),eyebrow:typeof value?.[id]?.eyebrow==='string'?value[id].eyebrow.slice(0,60):null}]));
+ return Object.fromEntries(['events','tips','news'].map(id=>[id,{...normalizeNoticeDesign(value?.[id]),eyebrow:typeof value?.[id]?.eyebrow==='string'?value[id].eyebrow.slice(0,60):null}]));
 }
 export function paintFeedCover(button,feed,image,design,count){
  const d=normalizeNoticeDesign(design);

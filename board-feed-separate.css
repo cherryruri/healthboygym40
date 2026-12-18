@@ -1,0 +1,8 @@
+/* Keep public member transformations separate from the community feed. */
+body.before-after-board .board-search-field,
+.board-page[data-board="free"] .board-search-field{display:none!important}
+@media(min-width:769px){
+html body.desktop-board.desktop-board.desktop-board.desktop-board.feed-portal-mode .board-toolbar{display:none!important}
+body.feed-portal-mode .feed-portal{margin-bottom:48px}
+body.feed-portal-mode .feed-results-heading{margin:0!important;padding:0!important;border:0!important;height:0!important}
+}

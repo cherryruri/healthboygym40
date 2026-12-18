@@ -1,5 +1,5 @@
-import {createComparisonManager} from './before-after-manager.js?v=member20';
-import {renderComparisons} from './before-after-cards.js?v=member20';
+import {createComparisonManager} from './before-after-manager.js?v=member21';
+import {renderComparisons} from './before-after-cards.js?v=member21';
 import{createFeedPortal}from'./board-feed-portal.js?v=cover13';
 import{feedDefinitions,feedForPost,isPublicFeedPost}from'./board-feed-data.js?v=feed12';
 import {noticeCardMarkup} from './notice-card.js?v=grid7';
@@ -89,7 +89,7 @@ function isFeedPortalMode(){return currentBoard==='free'&&matchMedia('(min-width
 function syncFeedPortal(){
  const enabled=isFeedPortalMode();document.body.classList.toggle('feed-portal-mode',enabled);document.body.classList.remove('feed-results-closed');
  if(enabled&&!feedPortal)feedPortal=createFeedPortal({db,toolbar:document.querySelector('.board-toolbar'),onSelect:id=>{selectedFeed=id;currentPage=1;if(boardSearch)boardSearch.value='';const url=new URL(location.href);url.searchParams.set('feed',id);history.replaceState(null,'',url);renderPage(1);},onWrite:id=>{location.href='editor.html?board=free&feed='+id;}});
- feedPortal?.update({enabled,selected:selectedFeed,admin:isAdmin(),posts:allPosts});if(beforeAfterPage){if(isAdmin()&&!comparisonManager)comparisonManager=createComparisonManager({db,host:document.querySelector('.board-content-shell'),onChanged:()=>loadPosts()});if(comparisonManager)comparisonManager.bar.hidden=!isAdmin();}return enabled;
+ feedPortal?.update({enabled,selected:selectedFeed,admin:isAdmin(),posts:allPosts.filter(post=>!post.data.comparisonArchived)});if(beforeAfterPage){if(isAdmin()&&!comparisonManager)comparisonManager=createComparisonManager({db,host:document.querySelector('.board-content-shell'),onChanged:()=>{currentPage=1;return loadPosts();}});if(comparisonManager)comparisonManager.bar.hidden=!isAdmin();}return enabled;
 }
 
 function getPostsPerPage(){ return isFeedPortalMode()?20:matchMedia("(min-width:769px)").matches?15:20; }

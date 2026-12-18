@@ -1,7 +1,7 @@
 import {createComparisonManager} from './before-after-manager.js?v=label23';
 import {renderComparisons} from './before-after-cards.js?v=label23';
-import{createFeedPortal}from'./board-feed-portal.js?v=cover13';
-import{feedDefinitions,feedForPost,isPublicFeedPost}from'./board-feed-data.js?v=feed12';
+import{createFeedPortal}from'./board-feed-portal.js?v=separate24';
+import{feedDefinitions,feedForPost,isPublicFeedPost,isComparisonPost}from'./board-feed-data.js?v=separate24';
 import {noticeCardMarkup} from './notice-card.js?v=grid7';
 import {
   initializeApp,
@@ -82,7 +82,7 @@ let currentCategory =
 let allPosts = [];
 const beforeAfterPage=location.pathname.endsWith('/before-after.html');
 let selectedFeed=feedDefinitions.some(feed=>feed.id===boardParams.get('feed'))?boardParams.get('feed'):null;
-if(beforeAfterPage)selectedFeed='before_after';
+if(beforeAfterPage)selectedFeed='before_after';else if(selectedFeed==='before_after'){selectedFeed=null;const clean=new URL(location.href);clean.searchParams.delete('feed');history.replaceState(null,'',clean);}
 let feedPortal=null;
 let comparisonManager=null;
 function isFeedPortalMode(){return currentBoard==='free'&&matchMedia('(min-width:769px)').matches;}
@@ -791,9 +791,9 @@ function getVisiblePosts(){
   const meta = getMeta();
 
   if(beforeAfterPage)return allPosts.filter(({data})=>isPublicFeedPost(data)&&!data.comparisonArchived&&feedForPost(data)==='before_after'&&(!search||String(data.title||'').toLowerCase().includes(search)||String(data.content||'').toLowerCase().includes(search)));
-  if(isFeedPortalMode())return allPosts.filter(({data})=>isPublicFeedPost(data)&&!data.comparisonArchived&&(!selectedFeed||feedForPost(data)===selectedFeed)&&(!search||String(data.title||'').toLowerCase().includes(search)||String(data.content||'').toLowerCase().includes(search)));
+  if(isFeedPortalMode())return allPosts.filter(({data})=>isPublicFeedPost(data)&&!isComparisonPost(data)&&!data.comparisonArchived&&(!selectedFeed||feedForPost(data)===selectedFeed)&&(!search||String(data.title||'').toLowerCase().includes(search)||String(data.content||'').toLowerCase().includes(search)));
   return allPosts.filter(({ data })=>{
-    if(data.comparisonArchived)return false;
+    if(data.comparisonArchived||(currentBoard==='free'&&isComparisonPost(data)))return false;
     const category = getPostCategory(data);
     const isRequest = category === "request";
 

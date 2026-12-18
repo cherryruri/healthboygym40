@@ -1,7 +1,7 @@
 import {getAuth} from 'https://www.gstatic.com/firebasejs/11.7.3/firebase-auth.js';
 import {doc,getDoc,runTransaction,serverTimestamp,collection,getDocs,query,where} from 'https://www.gstatic.com/firebasejs/11.7.3/firebase-firestore.js';
-import {createComparisonEditor} from './before-after-editor.js?v=cinema22';
-import {normalizeComparison,comparisonFingerprint} from './before-after-cards.js?v=cinema22';
+import {createComparisonEditor} from './before-after-editor.js?v=label23';
+import {normalizeComparison,comparisonFingerprint} from './before-after-cards.js?v=label23';
 const fingerprint=comparisonFingerprint;
 export function createComparisonManager({db,host,onChanged}){
  const bar=document.createElement('div');bar.className='ba-manager-bar';bar.innerHTML='<button type="button" data-add>＋ 회원 카드 추가</button><button type="button" data-archive>삭제한 카드</button><span role="status"></span>';host.prepend(bar);

@@ -1,4 +1,4 @@
-import {createComparisonEditor} from './before-after-editor.js?v=compare18';
+import {createComparisonEditor} from './before-after-editor.js?v=freecrop19';
 import{feedDefinitions,feedForPost}from'./board-feed-data.js?v=feed12';
 import { setupEditorTools } from './editor-tools.js?v=editor-files1';
 import {createNoticeDesigner} from './notice-card.js?v=grid7';

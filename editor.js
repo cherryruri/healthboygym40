@@ -1,3 +1,4 @@
+import {createComparisonEditor} from './before-after-editor.js?v=compare18';
 import{feedDefinitions,feedForPost}from'./board-feed-data.js?v=feed12';
 import { setupEditorTools } from './editor-tools.js?v=editor-files1';
 import {createNoticeDesigner} from './notice-card.js?v=grid7';
@@ -83,6 +84,8 @@ feedSelect.value=feedDefinitions.some(feed=>feed.id===params.get('feed'))?params
 feedSelect.addEventListener('change',()=>{if(editorBoardName)editorBoardName.textContent=feedDefinitions.find(feed=>feed.id===feedSelect.value).label;});
 
 const noticeDesigner=createNoticeDesigner({host:thumbnailField,getImage:()=>thumbnailDataUrl,getTitle:()=>titleInput.value,isVisible:()=>isAdmin()&&['free','noticeboard','news'].includes(getEffectiveBoard())&&getEffectiveCategory(getEffectiveBoard())!=='request'});
+const comparisonEditor=createComparisonEditor({host:thumbnailField,isVisible:()=>!feedField.hidden&&feedSelect.value==='before_after'});
+feedSelect.addEventListener('change',updateEditorHeader);
 titleInput.addEventListener('input',()=>noticeDesigner.refresh());
 
 const boardNames = {
@@ -198,6 +201,7 @@ function updateEditorHeader(){
   const effectiveBoard = getEffectiveBoard();
   feedField.hidden=!['free','noticeboard','news'].includes(effectiveBoard)||getEffectiveCategory(effectiveBoard)==='request';
   noticeDesigner.refresh();
+  comparisonEditor.refresh();
 
   if(editorBoardName){
     const category = getEffectiveCategory(effectiveBoard);
@@ -495,7 +499,8 @@ submitBtn.addEventListener("click", async ()=>{
     return;
   }
 
-  const title = titleInput.value.trim();
+  let comparison=null;try{if(!feedField.hidden&&feedSelect.value==='before_after')comparison=comparisonEditor.get();}catch(error){alert(error.message);return;}
+  const title = titleInput.value.trim()||(comparison?comparison.member+' 회원님 비포 애프터':'');
   const content = contentBox.innerHTML.trim();
   const isOfficial = officialBoards.has(effectiveBoard);
   const isAdminOnly = isAdminOnlyBoard(effectiveBoard);
@@ -505,7 +510,7 @@ submitBtn.addEventListener("click", async ()=>{
     return;
   }
 
-  if(!content){
+  if(!content&&!comparison){
     alert("내용을 입력해주세요.");
     return;
   }
@@ -514,6 +519,7 @@ submitBtn.addEventListener("click", async ()=>{
   try{attachments = attachmentEditor.get();}catch(error){alert(error.message);return;}
 
   const payload = {
+    ...(comparison?{beforeAfter:comparison}:{}),
     ...(!feedField.hidden&&isAdmin()?{feed:feedSelect.value}:{}),
     ...(isAdmin()&&['free','noticeboard','news'].includes(effectiveBoard)?{cardDesign:noticeDesigner.get()}:{}),
     attachments,
@@ -665,6 +671,7 @@ async function loadPostForEdit(){
 
   titleInput.value = post.title || "";
   noticeDesigner.load(post.cardDesign);
+  comparisonEditor.load(post.beforeAfter);
   contentBox.innerHTML = post.content || "";
   attachmentEditor.load(post.attachments || []);
   if(post.board === "infoboard" && post.hasInfoThumbnail && isAdmin()){

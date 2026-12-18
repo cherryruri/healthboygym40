@@ -1,4 +1,4 @@
-import {comparisonMarkup,loadComparisonCSS} from './before-after-cards.js?v=freecrop19';
+import {comparisonMarkup,loadComparisonCSS,setupComparisonGallery} from './before-after-cards.js?v=member20';
 import { renderPostAttachments } from './post-attachments.js?v=editor-files1';
 import {
   initializeApp,
@@ -194,7 +194,7 @@ async function loadPost() {
   titleEl.textContent = data.title;
   writerEl.textContent = data.writerId || "회원";
   contentEl.innerHTML = data.content||'';
-  if(data.beforeAfter){loadComparisonCSS();const pair=document.createElement('section');pair.className='ba-detail';pair.setAttribute('aria-label','회원 비포 애프터');pair.innerHTML=comparisonMarkup(data.beforeAfter,data.title,data.thumbnailDataUrl);contentEl.prepend(pair);}
+  if(data.beforeAfter){loadComparisonCSS();const pair=document.createElement('section');pair.className='ba-detail';pair.setAttribute('aria-label','회원 비포 애프터');pair.innerHTML=comparisonMarkup(data.beforeAfter,data.title,data.thumbnailDataUrl);contentEl.prepend(pair);setupComparisonGallery(pair,data.beforeAfter);}
   renderPostAttachments(contentEl, data.attachments);
 
   if (data.createdAt?.toDate) {

@@ -1,4 +1,4 @@
-import {comparisonMarkup,loadComparisonCSS,setupComparisonGallery} from './before-after-cards.js?v=cinema22';
+import {comparisonMarkup,loadComparisonCSS,setupComparisonGallery} from './before-after-cards.js?v=label23';
 import { renderPostAttachments } from './post-attachments.js?v=editor-files1';
 import {
   initializeApp,

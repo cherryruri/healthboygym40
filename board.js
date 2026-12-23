@@ -1,7 +1,7 @@
 import {loadFeedMenus} from './board-feed-menu.js?v=text-menu1';
 import {createComparisonManager} from './before-after-manager.js?v=label23';
 import {renderComparisons} from './before-after-cards.js?v=label23';
-import{createFeedPortal}from'./board-text-menu.js?v=text-menu2';
+import{createFeedPortal}from'./board-text-menu.js?v=text-simple3';
 import{feedDefinitions,feedForPost,isPublicFeedPost,isComparisonPost}from'./board-feed-data.js?v=text-menu1';
 import {noticeCardMarkup} from './notice-card.js?v=grid7';
 import {

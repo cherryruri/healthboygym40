@@ -1,7 +1,7 @@
 import{doc,getDoc,runTransaction,serverTimestamp}from'https://www.gstatic.com/firebasejs/11.7.3/firebase-firestore.js';
-import{mainFeedDefinitions,feedForPost,isPublicFeedPost,isComparisonPost}from'./board-feed-data.js?v=text-menu1';
+import{mainFeedDefinitions}from'./board-feed-data.js?v=text-menu1';
 import{normalizeFeedMenus,applyFeedMenus}from'./board-feed-menu.js?v=text-menu1';
-const css=document.createElement('link');css.rel='stylesheet';css.href=new URL('./board-text-menu.css?v=text-menu1',import.meta.url).href;document.head.append(css);
+const css=document.createElement('link');css.rel='stylesheet';css.href=new URL('./board-text-menu.css?v=text-simple3',import.meta.url).href;document.head.append(css);
 export function createFeedPortal({db,toolbar,onSelect,onWrite}){
  const ref=doc(db,'siteSettings','boardFeedCovers');let selected=null,admin=false,posts=[];
  const section=document.createElement('section');section.className='feed-portal';section.setAttribute('aria-label','게시판 메뉴');
@@ -14,13 +14,11 @@ export function createFeedPortal({db,toolbar,onSelect,onWrite}){
   grid.replaceChildren();
   [{id:null,label:'전체',english:'ALL'},...mainFeedDefinitions].forEach(feed=>{
    const button=document.createElement('button');button.type='button';button.className='feed-primary-card';button.dataset.feed=feed.id||'all';
-   const small=document.createElement('small');small.textContent=feed.english;small.hidden=!feed.english;
    const title=document.createElement('strong');title.textContent=feed.label;
-   const count=document.createElement('span');count.className='feed-cover-count';count.textContent=String(posts.filter(post=>isPublicFeedPost(post.data)&&!isComparisonPost(post.data)&&(!feed.id||feedForPost(post.data)===feed.id)).length);
-   button.append(small,title,count);button.setAttribute('aria-pressed',String(feed.id===selected));
+   button.append(title);button.setAttribute('aria-pressed',String(feed.id===selected));
    button.addEventListener('click',()=>{selected=feed.id;onSelect(feed.id);paint();});grid.append(button);
   });
-  heading.hidden=true;edit.hidden=!admin;write.hidden=!admin;
+  heading.hidden=true;intro.hidden=!admin;edit.hidden=!admin;write.hidden=!admin;
  }
  edit.addEventListener('click',async()=>{
   edit.disabled=true;
@@ -35,10 +33,9 @@ export function createFeedPortal({db,toolbar,onSelect,onWrite}){
     list.replaceChildren();draft.forEach((item,index)=>{
      const row=document.createElement('section');row.className='feed-menu-row';
      const name=document.createElement('label');name.textContent='메뉴 이름';const input=document.createElement('input');input.type='text';input.maxLength=40;input.value=item.label;input.addEventListener('input',()=>{item.label=input.value;});name.append(input);
-     const english=document.createElement('label');english.textContent='영문 설명 (선택)';const sub=document.createElement('input');sub.type='text';sub.maxLength=60;sub.value=item.english;sub.addEventListener('input',()=>{item.english=sub.value;});english.append(sub);
      const actions=document.createElement('div');actions.className='feed-menu-actions';
      [['위로',-1],['아래로',1]].forEach(([label,delta])=>{const button=document.createElement('button');button.type='button';button.textContent=label;button.setAttribute('aria-label',`${item.label||'새 메뉴'} ${label}`);button.disabled=index+delta<0||index+delta>=draft.length;button.addEventListener('click',()=>{[draft[index],draft[index+delta]]=[draft[index+delta],draft[index]];rows();});actions.append(button);});
-     row.append(name,english,actions);list.append(row);
+     row.append(name,actions);list.append(row);
     });dialog.querySelector('[data-add]').disabled=draft.length>=20;
    }
    rows();dialog.querySelector('[data-add]').addEventListener('click',()=>{if(busy||draft.length>=20)return;draft.push({id:'menu-'+crypto.randomUUID(),label:'새 메뉴',english:''});rows();list.lastElementChild.querySelector('input').focus();});

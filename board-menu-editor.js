@@ -1,146 +1,63 @@
-import { isMenuDivider } from './board-categories.js?v=menu-drag';
+import {isMenuDivider} from './board-categories.js?v=inline-tree1';
+import {arrangeMenu,moveMenu} from './board-menu-tree.js?v=inline-tree1';
+import {enableMenuDragging} from './board-menu-drag.js';
 
-// Keep edits local until the administrator explicitly saves the complete menu.
-export function createBoardMenuEditor({ getItems, getScope, save }) {
-  const dialog = document.createElement('dialog');
-  dialog.className = 'board-menu-editor';
-  dialog.setAttribute('aria-labelledby', 'board-menu-editor-title');
-  dialog.innerHTML = `
-    <header class="bme-header"><div><h2 id="board-menu-editor-title">게시판 메뉴 편집</h2><p>이름과 순서를 바꾼 뒤 한 번에 저장하세요.</p></div><button type="button" data-close aria-label="메뉴 편집 닫기">✕</button></header>
-    <div class="bme-layout">
-      <aside class="bme-preview"><h3>메뉴 미리보기</h3><p>저장 후 이렇게 보여요</p><nav aria-label="편집 중인 메뉴 미리보기"></nav></aside>
-      <section class="bme-content" aria-label="메뉴 수정">
-        <form class="bme-add"><label for="bme-new-name">새 메뉴 추가</label><div><input id="bme-new-name" maxlength="24" placeholder="메뉴 이름을 입력하세요" required><button type="submit">추가</button></div></form>
-        <div class="bme-list-heading"><h3>메뉴 이름 · 순서</h3><button type="button" data-divider>＋ 구분선</button></div>
-        <p class="bme-tip">이름은 바로 입력하고, ↑ ↓ 버튼으로 순서를 바꿔보세요.</p>
-        <ol class="bme-list"></ol>
-        <details class="bme-hidden"><summary>숨긴 메뉴 <span></span></summary><ul></ul></details>
-      </section>
-    </div>
-    <footer class="bme-footer"><p role="status" aria-live="polite"></p><div><button type="button" data-close>취소</button><button type="button" data-save>변경사항 저장</button></div></footer>`;
-  document.body.append(dialog);
-  let draft = [], original = [], scope, busy = false;
-  const status = dialog.querySelector('[role="status"]');
-  const list = dialog.querySelector('.bme-list');
-  const hiddenList = dialog.querySelector('.bme-hidden ul');
-  const preview = dialog.querySelector('.bme-preview nav');
-  const clone = items => items.map(item => ({ ...item }));
-  const dirty = () => JSON.stringify(draft) !== JSON.stringify(original);
-  const visible = () => draft.filter(item => !item.archived);
-  function button(text, label, action, className = '') {
-    const node = document.createElement('button');
-    node.type = 'button'; node.textContent = text; node.className = className;
-    node.setAttribute('aria-label', label); node.addEventListener('click', action);
-    return node;
-  }
-  function updatePreview() {
-    preview.replaceChildren();
-    visible().forEach(item => {
-      const node = document.createElement(isMenuDivider(item) ? 'hr' : 'span');
-      if (!isMenuDivider(item)) node.textContent = item.label || '메뉴 이름';
-      preview.append(node);
-    });
-    status.textContent = dirty() ? '아직 저장하지 않은 변경사항이 있어요.' : '변경할 메뉴를 선택해 주세요.';
-    dialog.querySelector('[data-save]').disabled = !dirty();
-  }
-  function move(id, offset) {
-    const shown = visible(), index = shown.findIndex(item => item.id === id);
-    const target = shown[index + offset];
-    if (!target) return;
-    const from = draft.findIndex(item => item.id === id), to = draft.indexOf(target);
-    [draft[from], draft[to]] = [draft[to], draft[from]];
-    render();
-    list.querySelector(`[data-menu-id="${id}"] [data-move="${offset}"]`)?.focus();
+export function createBoardMenuEditor({getItems,getScope,save,getBar,onClose}) {
+  let draft=[], original=[], scope='', host, busy=false, active=false;
+  const clone=items=>items.map(item=>({...item}));
+  const editor=document.createElement('section'); editor.className='board-inline-editor';
+  editor.setAttribute('aria-label','게시판 메뉴 바로 편집');
+  const tip=document.createElement('p'); tip.textContent='이름을 눌러 수정 · ⠿를 끌어 순서 변경';
+  const list=document.createElement('div'); list.className='bmi-list';
+  const status=document.createElement('p'); status.setAttribute('role','status'); status.setAttribute('aria-live','polite');
+  const tools=document.createElement('div'); tools.className='bmi-tools';
+  function button(text,action,label=text) {const b=document.createElement('button'); b.type='button'; b.textContent=text;b.setAttribute('aria-label',label);b.onclick=action;return b;}
+  const add=button('+ 큰 메뉴',()=>addItem(''));
+  const divider=button('+ 구분선',()=>{if(draft.length>=100)return;draft.push({id:'divider_'+crypto.randomUUID(),label:'구분선',kind:'divider'});render();});
+  const saveButton=button('저장',async()=>{
+    if(busy)return;
+    for(const item of draft) {item.label=item.label.trim().replace(/\s+/g,' ');if(!item.label){status.textContent='메뉴 이름을 입력해 주세요.';return;}}
+    const labels=new Set();
+    for(const item of draft.filter(item=>!item.archived&&!isMenuDivider(item))) {const key=(item.parentId||'')+'|'+item.label;if(labels.has(key)){status.textContent='같은 단계의 메뉴 이름이 겹쳐요.';return;}labels.add(key);}
+    busy=true;editor.setAttribute('aria-busy','true');editor.inert=true;status.textContent='저장 중…';
+    try {await save(scope,clone(arrangeMenu(draft)),clone(original));active=false;editor.remove();if(host){host.hidden=false;host.style.removeProperty("display");}onClose();}
+    catch(error){status.textContent=error.message||'저장하지 못했어요. 다시 시도해 주세요.';}
+    finally{busy=false;editor.removeAttribute('aria-busy');editor.inert=false;}
+  });
+  const cancel=button('취소',()=>{if(busy)return;if(JSON.stringify(draft)!==JSON.stringify(original)&&!confirm('저장하지 않은 변경사항을 취소할까요?'))return;close();onClose();});
+  tools.append(add,divider,saveButton,cancel);editor.append(tip,list,tools,status);
+  function addItem(parentId) {
+    if(draft.length>=100){status.textContent='메뉴는 최대 100개까지 만들 수 있어요.';return;}
+    const item={id:'custom_'+crypto.randomUUID(),label:'새 메뉴',archived:false};if(parentId)item.parentId=parentId;draft.push(item);render();
+    const input=[...list.querySelectorAll('input')].find(e=>e.dataset.id===item.id);input?.focus();input?.select();
   }
   function render() {
-    list.replaceChildren(); hiddenList.replaceChildren();
-    const shown = visible();
-    shown.forEach((item, index) => {
-      const row = document.createElement('li'); row.dataset.menuId = item.id;
-      const number = document.createElement('span'); number.className = 'bme-number'; number.textContent = String(index + 1).padStart(2, '0');
-      row.append(number);
-      if (isMenuDivider(item)) {
-        row.classList.add('bme-divider-row');
-        const line = document.createElement('span'); line.className = 'bme-divider-line'; line.textContent = '구분선'; row.append(line);
-      } else {
-        const input = document.createElement('input'); input.value = item.label; input.maxLength = 24;
-        input.setAttribute('aria-label', item.label + ' 메뉴 이름');
-        input.addEventListener('input', () => { item.label = input.value; updatePreview(); });
-        row.append(input);
+    draft=arrangeMenu(draft);list.replaceChildren();
+    for(const item of draft) {
+      const row=document.createElement('div');row.className='bmi-row'+(item.parentId?' bmi-child':'')+(item.archived?' bmi-archived':'');row.dataset.menuId=item.id;
+      const handle=button('⠿',()=>{},item.label+' 끌어서 순서 변경');handle.className='board-menu-drag-handle';row.append(handle);
+      if(isMenuDivider(item)){const line=document.createElement('span');line.className='bmi-line';line.textContent='구분선';row.append(line);}
+      else {
+        const input=document.createElement('input');input.value=item.label;input.dataset.id=item.id;input.maxLength=24;input.setAttribute('aria-label',item.label+' 메뉴 이름');input.oninput=()=>{item.label=input.value;status.textContent='수정 후 저장을 눌러 주세요.';};row.append(input);
+        if(item.id!=='all') {
+          const select=document.createElement('select');select.setAttribute('aria-label',item.label+' 상위 메뉴');select.append(new Option('큰 메뉴',''));
+          draft.filter(parent=>parent.id!==item.id&&!parent.parentId&&!parent.archived&&!isMenuDivider(parent)&&parent.id!=='all').forEach(parent=>select.append(new Option('↳ '+parent.label,parent.id)));
+          select.value=item.parentId||'';
+          select.disabled=draft.some(child=>child.parentId===item.id);
+          select.onchange=()=>{item.parentId=select.value;render();};row.append(select);
+          if(!item.parentId&&!item.archived)row.append(button('+',()=>addItem(item.id),item.label+' 작은 메뉴 추가'));
+        }
       }
-      const actions = document.createElement('div'); actions.className = 'bme-row-actions';
-      [-1, 1].forEach(offset => {
-        const arrow = button(offset < 0 ? '↑' : '↓', item.label + (offset < 0 ? ' 위로 이동' : ' 아래로 이동'), () => move(item.id, offset));
-        arrow.dataset.move = offset;
-        arrow.disabled = index + offset < 0 || index + offset >= shown.length;
-        actions.append(arrow);
-      });
-      actions.append(button(isMenuDivider(item) ? '삭제' : '숨기기', item.label + (isMenuDivider(item) ? ' 삭제' : ' 숨기기'), () => {
-        if (isMenuDivider(item)) draft = draft.filter(entry => entry !== item);
-        else item.archived = true;
-        render();
-      }, 'bme-hide'));
-      row.append(actions); list.append(row);
-    });
-    draft.filter(item => item.archived).forEach(item => {
-      const row = document.createElement('li');
-      const label = document.createElement('span'); label.textContent = item.label;
-      row.append(label, button('다시 표시', item.label + ' 다시 표시', () => { item.archived = false; render(); }));
-      hiddenList.append(row);
-    });
-    dialog.querySelector('.bme-hidden').hidden = !hiddenList.children.length;
-    dialog.querySelector('.bme-hidden summary span').textContent = `(${hiddenList.children.length})`;
-    updatePreview();
+      const actions=document.createElement('div');actions.className='bmi-actions';
+      const peers=draft.filter(peer=>(peer.parentId||'')===(item.parentId||''));const index=peers.findIndex(peer=>peer.id===item.id);
+      [-1,1].forEach(offset=>{const arrow=button(offset<0?'↑':'↓',()=>{draft=moveMenu(draft,item.id,peers[index+offset].id,offset<0);render();},item.label+(offset<0?' 위로':' 아래로'));arrow.disabled=!peers[index+offset];actions.append(arrow);});
+      if(item.id!=='all')actions.append(button(item.archived?'복원':isMenuDivider(item)?'삭제':'숨김',()=>{if(isMenuDivider(item))draft=draft.filter(entry=>entry.id!==item.id);else {item.archived=!item.archived;draft.filter(child=>child.parentId===item.id).forEach(child=>child.archived=item.archived);}render();}));
+      row.append(actions);list.append(row);
+    }
+    status.textContent='작은 메뉴의 상위 메뉴는 선택 목록에서 바꿀 수 있어요.';
   }
-  function close() {
-    if (busy) return;
-    if (dirty() && !confirm('저장하지 않은 변경사항을 취소할까요?')) return;
-    dialog.close();
-  }
-  dialog.querySelectorAll('[data-close]').forEach(node => node.addEventListener('click', close));
-  dialog.addEventListener('cancel', event => { event.preventDefault(); close(); });
-  dialog.querySelector('.bme-add').addEventListener('submit', event => {
-    event.preventDefault();
-    const input = dialog.querySelector('#bme-new-name'), label = input.value.trim().replace(/\s+/g, ' ');
-    if (!label) return;
-    if (visible().some(item => !isMenuDivider(item) && item.label.trim() === label)) { status.textContent = '같은 이름의 메뉴가 있어요.'; input.focus(); return; }
-    const archived = draft.find(item => item.archived && !isMenuDivider(item) && item.label === label);
-    if (archived) archived.archived = false;
-    else {
-      if (draft.length >= 100) { status.textContent = '메뉴와 구분선은 최대 100개까지 만들 수 있어요.'; return; }
-      draft.push({ id: 'custom_' + crypto.randomUUID(), label, archived: false });
-    }
-    input.value = ''; render(); input.focus();
-  });
-  dialog.querySelector('[data-divider]').addEventListener('click', () => {
-    if (draft.length >= 100) { status.textContent = '메뉴와 구분선은 최대 100개까지 만들 수 있어요.'; return; }
-    draft.push({ id: 'divider_' + crypto.randomUUID(), kind: 'divider', label: '구분선' }); render();
-    list.lastElementChild?.scrollIntoView({ block: 'nearest' });
-  });
-  dialog.querySelector('[data-save]').addEventListener('click', async () => {
-    if (busy || !dirty()) return;
-    const labels = new Set();
-    for (const item of draft.filter(item => !isMenuDivider(item))) {
-      item.label = item.label.trim().replace(/\s+/g, ' ');
-      if (!item.label) { status.textContent = '비어 있는 메뉴 이름을 입력해 주세요.'; return; }
-      if (!item.archived && labels.has(item.label)) { status.textContent = '겹치는 메뉴 이름을 다르게 바꿔 주세요.'; return; }
-      if (!item.archived) labels.add(item.label);
-    }
-    busy = true; dialog.setAttribute('aria-busy', 'true');
-    const controls = [...dialog.querySelectorAll('input,button')];
-    controls.forEach(node => { node.disabled = true; }); status.textContent = '메뉴를 저장하고 있어요…';
-    try {
-      await save(scope, clone(draft), clone(original));
-      original = clone(draft); dialog.close();
-    } catch (error) {
-      status.textContent = error.code ? '메뉴를 저장하지 못했어요. 잠시 후 다시 시도해 주세요.' : error.message;
-    } finally {
-      busy = false; dialog.removeAttribute('aria-busy');
-      controls.forEach(node => { node.disabled = false; });
-    }
-  });
-  return {
-    open() { scope = getScope(); original = clone(getItems()); draft = clone(original); render(); dialog.showModal(); },
-    close() { if (dialog.open && !busy) dialog.close(); }
-  };
+  enableMenuDragging(list,(id,target,before)=>{if(busy)return;draft=moveMenu(draft,id,target,before);render();});
+  function close(){if(busy)return;active=false;editor.remove();if(host)host.hidden=false;}
+  addEventListener('beforeunload',event=>{if(active&&JSON.stringify(draft)!==JSON.stringify(original)){event.preventDefault();event.returnValue='';}});
+  return {open(){if(active||busy)return;scope=getScope();original=clone(getItems());draft=clone(original);host=getBar();host.hidden=true;host.style.setProperty("display","none","important");host.after(editor);active=true;render();},close,isOpen:()=>active};
 }

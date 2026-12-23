@@ -1,3 +1,4 @@
+import {arrangeMenu} from './board-menu-tree.js?v=inline-tree1';
 import { doc, getDoc, runTransaction } from "https://www.gstatic.com/firebasejs/11.7.3/firebase-firestore.js";
 
 export const isCustomCategory = value => /^custom_[a-f0-9-]{36}$/.test(value);
@@ -10,12 +11,12 @@ export function mergeBoardMenuItems(defaults, saved){
   const positions = new Map(menus.map((item,index)=>[item.id,index]));
   menus.sort((a,b)=>(a.order ?? positions.get(a.id)) - (b.order ?? positions.get(b.id)));
   // Convert previously attached lines into independent items on the next save.
-  return menus.flatMap(item=>{
+  return arrangeMenu(menus.flatMap(item=>{
     const {dividerBefore, ...menu} = item;
     const dividerId = "divider_legacy_" + item.id;
     if(!dividerBefore || menus.some(entry=>entry.id === dividerId)) return [menu];
     return [{id:dividerId, label:"구분선", kind:"divider", archived:Boolean(item.archived)}, menu];
-  });
+  }));
 }
 
 function categorySettings(db, scope){

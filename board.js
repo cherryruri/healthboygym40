@@ -25,8 +25,8 @@ import {
   where
 } from "https://www.gstatic.com/firebasejs/11.7.3/firebase-firestore.js";
 
-import { createBoardMenuEditor } from "./board-menu-editor.js?v=simple-menu-editor";
-import { changeBoardCategory, isCustomCategory, isMenuDivider, mergeBoardMenuItems, loadBoardCategories } from "./board-categories.js?v=menu-drag";
+import { createBoardMenuEditor } from "./board-menu-editor.js?v=inline-tree1";
+import { changeBoardCategory, isCustomCategory, isMenuDivider, mergeBoardMenuItems, loadBoardCategories } from "./board-categories.js?v=inline-tree1";
 
 const firebaseConfig = {
   apiKey: "AIzaSyC6fYLWkH9oSr7f-H4QNHUuN7Y2bFOvgQ8",
@@ -447,7 +447,7 @@ function updateCategoryBar(){
   bar.innerHTML = navigationItems.filter(item=>!item.archived).map(item=>{
     if(isMenuDivider(item)) return '<span class="board-menu-divider" role="separator" aria-label="구분선"></span>';
     return '<button type="button" class="' + (currentCategory === item.id ? "active" : "") +
-      '" data-category="' + escapeHTML(item.id) + '">' + escapeHTML(item.label) + '</button>';
+      '" style="' + (item.parentId ? 'padding-left:28px!important;font-size:13px!important' : '') + '" data-category="' + escapeHTML(item.id) + '">' + escapeHTML(item.label) + '</button>';
   }).join("");
   updateCategoryManager(bar);
 }
@@ -471,20 +471,21 @@ function updateCategoryManager(bar){
     const open = document.createElement('button');
     open.type = 'button'; open.textContent = '메뉴 편집';
     open.className = 'board-menu-editor-open';
-    open.setAttribute('aria-haspopup', 'dialog');
+    open.setAttribute('aria-expanded', 'false');
     const status = document.createElement('p'); status.setAttribute('role', 'status');
     categoryManager.append(open, status);
-    menuEditor = createBoardMenuEditor({getItems:()=>getMeta().menus, getScope:categoryScope, save:saveBoardMenuDraft});
-    open.addEventListener('click', ()=>menuEditor.open());
+    menuEditor = createBoardMenuEditor({getItems:()=>getMeta().menus, getScope:categoryScope, save:saveBoardMenuDraft,getBar:()=>boardCategoryBar,onClose:()=>{updateCategoryBar();}});
+    open.addEventListener('click', ()=>{menuEditor.open();open.setAttribute('aria-expanded','true');});
   }
   if(categoryManager.previousElementSibling !== bar) bar.after(categoryManager);
   categoryManager.hidden = false;
+  categoryManager.querySelector('.board-menu-editor-open')?.setAttribute('aria-expanded',String(Boolean(menuEditor?.isOpen())));
 }
 
 async function saveBoardMenuDraft(scope, draft, original){
   if(!hasVerifiedAdminProfile() || scope !== categoryScope()) throw new Error('게시판을 다시 열고 관리자 로그인 상태를 확인해 주세요.');
   const defaults = boardMeta[currentBoard].categories.map(([id,label])=>({id,label}));
-  const fingerprint = items=>JSON.stringify(items.map(item=>[item.id,item.label,Boolean(item.archived),isMenuDivider(item)]));
+  const fingerprint = items=>JSON.stringify(items.map(item=>[item.id,item.label,Boolean(item.archived),isMenuDivider(item),item.parentId||""]));
   boardCategories[scope] = await changeBoardCategory(db, scope, saved=>{
     const latest = mergeBoardMenuItems(defaults, saved);
     if(fingerprint(latest) !== fingerprint(original)) throw new Error('다른 창에서 메뉴가 변경됐어요. 편집 창을 다시 열고 확인해 주세요.');
@@ -809,6 +810,7 @@ function getVisiblePosts(){
     const categoryMatches =
       currentCategory === "all" ||
       category === currentCategory ||
+      meta.menus?.some(item=>item.id === category && item.parentId === currentCategory && !item.archived) ||
       (currentCategory === "notice" && data.isNotice);
 
     const searchMatches =

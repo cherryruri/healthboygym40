@@ -1,5 +1,5 @@
 import{doc,getDoc,runTransaction,serverTimestamp}from'https://www.gstatic.com/firebasejs/11.7.3/firebase-firestore.js';
-import{mainFeedDefinitions,feedForPost,isPublicFeedPost}from'./board-feed-data.js?v=text-menu1';
+import{mainFeedDefinitions,feedForPost,isPublicFeedPost,isComparisonPost}from'./board-feed-data.js?v=text-menu1';
 import{normalizeFeedMenus,applyFeedMenus}from'./board-feed-menu.js?v=text-menu1';
 const css=document.createElement('link');css.rel='stylesheet';css.href=new URL('./board-text-menu.css?v=text-menu1',import.meta.url).href;document.head.append(css);
 export function createFeedPortal({db,toolbar,onSelect,onWrite}){
@@ -16,7 +16,7 @@ export function createFeedPortal({db,toolbar,onSelect,onWrite}){
    const button=document.createElement('button');button.type='button';button.className='feed-primary-card';button.dataset.feed=feed.id||'all';
    const small=document.createElement('small');small.textContent=feed.english;small.hidden=!feed.english;
    const title=document.createElement('strong');title.textContent=feed.label;
-   const count=document.createElement('span');count.className='feed-cover-count';count.textContent=String(posts.filter(post=>isPublicFeedPost(post.data)&&(!feed.id||feedForPost(post.data)===feed.id)).length);
+   const count=document.createElement('span');count.className='feed-cover-count';count.textContent=String(posts.filter(post=>isPublicFeedPost(post.data)&&!isComparisonPost(post.data)&&(!feed.id||feedForPost(post.data)===feed.id)).length);
    button.append(small,title,count);button.setAttribute('aria-pressed',String(feed.id===selected));
    button.addEventListener('click',()=>{selected=feed.id;onSelect(feed.id);paint();});grid.append(button);
   });

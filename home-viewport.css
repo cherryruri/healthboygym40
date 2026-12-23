@@ -1,0 +1,20 @@
+/* Track the visible web area across browsers, including in-app toolbars. */
+@media(max-width:768px){
+  #hbHome.hb-home > .hb-chapter:not(.hb-facility){
+    height:var(--hb-screen-height,100vh);
+    height:var(--hb-screen-height,100dvh);
+    min-height:0;
+    max-height:none;
+    box-sizing:border-box;
+  }
+  #hbHome.hb-home > .hb-programs{
+    max-height:var(--hb-screen-height,100dvh);
+  }
+  #hbHome .hb-facility-stage{
+    height:var(--hb-screen-height,100vh);
+    height:var(--hb-screen-height,100dvh);
+  }
+  #hbHome #facility .hb-facility-caption{
+    top:calc(var(--hb-screen-height,100dvh) / 2 - var(--card-top));
+  }
+}

@@ -56,7 +56,7 @@
     });
   }
   function schedule() {if (!frame) frame = requestAnimationFrame(render);}
-  addEventListener('scroll', schedule, {passive:true});addEventListener('resize', schedule);addEventListener('pageshow', schedule);
+  addEventListener('scroll', schedule, {passive:true});addEventListener('resize', schedule);addEventListener('pageshow', schedule);addEventListener('hb:viewportchange', schedule);
   new MutationObserver(schedule).observe(section, {attributes:true,attributeFilter:['class']});
   document.fonts?.ready.then(schedule);render();
 })();

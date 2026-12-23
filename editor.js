@@ -1,5 +1,6 @@
+import {loadFeedMenus} from './board-feed-menu.js?v=text-menu1';
 import {createComparisonEditor} from './before-after-editor.js?v=label23';
-import{feedDefinitions,feedForPost}from'./board-feed-data.js?v=separate24';
+import{feedDefinitions,feedForPost}from'./board-feed-data.js?v=text-menu1';
 import { setupEditorTools } from './editor-tools.js?v=editor-files1';
 import {createNoticeDesigner} from './notice-card.js?v=grid7';
 import {
@@ -39,6 +40,7 @@ const firebaseConfig = {
 const app = getApps().length ? getApp() : initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const db = getFirestore(app);
+await loadFeedMenus(db);
 
 const officialBoards = new Set(["noticeboard", "news"]);
 const adminOnlyBoards = new Set(["infoboard"]);

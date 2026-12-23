@@ -1,7 +1,8 @@
+import {loadFeedMenus} from './board-feed-menu.js?v=text-menu1';
 import {createComparisonManager} from './before-after-manager.js?v=label23';
 import {renderComparisons} from './before-after-cards.js?v=label23';
-import{createFeedPortal}from'./board-feed-portal.js?v=separate24';
-import{feedDefinitions,feedForPost,isPublicFeedPost,isComparisonPost}from'./board-feed-data.js?v=separate24';
+import{createFeedPortal}from'./board-text-menu.js?v=text-menu1';
+import{feedDefinitions,feedForPost,isPublicFeedPost,isComparisonPost}from'./board-feed-data.js?v=text-menu1';
 import {noticeCardMarkup} from './notice-card.js?v=grid7';
 import {
   initializeApp,
@@ -40,6 +41,7 @@ const firebaseConfig = {
 const app = getApps().length ? getApp() : initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const db = getFirestore(app);
+await loadFeedMenus(db);
 
 const officialBoards = new Set(["noticeboard", "news"]);
 const adminOnlyBoards = new Set(["infoboard"]);
@@ -88,7 +90,7 @@ let comparisonManager=null;
 function isFeedPortalMode(){return currentBoard==='free'&&matchMedia('(min-width:769px)').matches;}
 function syncFeedPortal(){
  const enabled=isFeedPortalMode();document.body.classList.toggle('feed-portal-mode',enabled);document.body.classList.remove('feed-results-closed');
- if(enabled&&!feedPortal)feedPortal=createFeedPortal({db,toolbar:document.querySelector('.board-toolbar'),onSelect:id=>{selectedFeed=id;currentPage=1;if(boardSearch)boardSearch.value='';const url=new URL(location.href);url.searchParams.set('feed',id);history.replaceState(null,'',url);renderPage(1);},onWrite:id=>{location.href='editor.html?board=free&feed='+id;}});
+ if(enabled&&!feedPortal)feedPortal=createFeedPortal({db,toolbar:document.querySelector('.board-toolbar'),onSelect:id=>{selectedFeed=id;currentPage=1;if(boardSearch)boardSearch.value='';const url=new URL(location.href);if(id)url.searchParams.set('feed',id);else url.searchParams.delete('feed');history.replaceState(null,'',url);renderPage(1);},onWrite:id=>{location.href='editor.html?board=free&feed='+id;}});
  feedPortal?.update({enabled,selected:selectedFeed,admin:isAdmin(),posts:allPosts.filter(post=>!post.data.comparisonArchived)});if(beforeAfterPage){if(isAdmin()&&!comparisonManager)comparisonManager=createComparisonManager({db,host:document.querySelector('.board-content-shell'),onChanged:()=>{currentPage=1;return loadPosts();}});if(comparisonManager)comparisonManager.bar.hidden=!isAdmin();}return enabled;
 }
 

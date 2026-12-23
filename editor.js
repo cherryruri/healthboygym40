@@ -25,7 +25,7 @@ import {
   writeBatch
 } from "https://www.gstatic.com/firebasejs/11.7.3/firebase-firestore.js";
 
-import { isMenuDivider, loadBoardCategories } from "./board-categories.js?v=inline-tree1";
+import { isMenuDivider, loadBoardCategories } from "./board-categories.js?v=inline-drag2";
 
 const firebaseConfig = {
   apiKey: "AIzaSyC6fYLWkH9oSr7f-H4QNHUuN7Y2bFOvgQ8",

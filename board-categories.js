@@ -1,4 +1,4 @@
-import {arrangeMenu} from './board-menu-tree.js?v=inline-tree1';
+import {arrangeMenu} from './board-menu-tree.js?v=inline-drag2';
 import { doc, getDoc, runTransaction } from "https://www.gstatic.com/firebasejs/11.7.3/firebase-firestore.js";
 
 export const isCustomCategory = value => /^custom_[a-f0-9-]{36}$/.test(value);

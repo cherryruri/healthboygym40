@@ -1,8 +1,8 @@
-export function enableMenuDragging(list, onMove) {
+export function enableMenuDragging(list, onMove, options = {}) {
   let drag = null;
 
   function clearMarkers() {
-    list.querySelectorAll('.drop-before,.drop-after').forEach(row => row.classList.remove('drop-before', 'drop-after'));
+    list.querySelectorAll('.drop-before,.drop-after,.drop-inside').forEach(row => row.classList.remove('drop-before', 'drop-after', 'drop-inside'));
   }
 
   function updateTarget() {
@@ -10,13 +10,15 @@ export function enableMenuDragging(list, onMove) {
     drag.target = null;
     const bounds = list.getBoundingClientRect();
     if (drag.x < bounds.left - 40 || drag.x > bounds.right + 40) return;
-    const rows = [...list.children].filter(row => row !== drag.row);
+    const rows = [...list.children].filter(row => row !== drag.row && row.dataset.menuId);
     const target = rows.find(row => row.getBoundingClientRect().bottom > drag.y) || rows.at(-1);
     if (!target) return;
     const rect = target.getBoundingClientRect();
     const before = drag.y < rect.top + rect.height / 2;
-    target.classList.add(before ? 'drop-before' : 'drop-after');
-    drag.target = {id: target.dataset.menuId, before};
+    const dx = drag.x - drag.startX;
+    const placement = dx > 20 && options.canNest?.(drag.row.dataset.menuId,target.dataset.menuId) ? 'inside' : dx < -20 ? 'outside' : '';
+    target.classList.add(placement === 'inside' ? 'drop-inside' : before ? 'drop-before' : 'drop-after');
+    drag.target = {id: target.dataset.menuId, before, placement};
   }
 
   function animateScroll() {
@@ -41,7 +43,7 @@ export function enableMenuDragging(list, onMove) {
     clearMarkers();
     if (previous.handle.hasPointerCapture(previous.pointerId)) previous.handle.releasePointerCapture(previous.pointerId);
     if (!cancelled && previous.started && previous.target) {
-      onMove(previous.row.dataset.menuId, previous.target.id, previous.target.before);
+      onMove(previous.row.dataset.menuId, previous.target.id, previous.target.before, previous.target.placement);
     }
   }
 
@@ -54,7 +56,7 @@ export function enableMenuDragging(list, onMove) {
     while (scrollPane && !(scrollPane.scrollHeight > scrollPane.clientHeight && /auto|scroll/.test(getComputedStyle(scrollPane).overflowY))) {
       scrollPane = scrollPane.parentElement;
     }
-    drag = {handle, row, pointerId: event.pointerId, startY: event.clientY,
+    drag = {handle, row, pointerId: event.pointerId, startY: event.clientY, startX: event.clientX,
       x: event.clientX, y: event.clientY, scrollPane: scrollPane || document.scrollingElement};
     handle.setPointerCapture(event.pointerId);
   });
@@ -63,7 +65,7 @@ export function enableMenuDragging(list, onMove) {
     if (!drag || event.pointerId !== drag.pointerId) return;
     drag.x = event.clientX;
     drag.y = event.clientY;
-    if (!drag.started && Math.abs(drag.y - drag.startY) < 5) return;
+    if (!drag.started && Math.hypot(drag.y - drag.startY,drag.x - drag.startX) < 5) return;
     if (!drag.started) {
       drag.started = true;
       drag.row.classList.add('is-dragging');

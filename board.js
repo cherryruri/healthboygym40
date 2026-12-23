@@ -25,8 +25,8 @@ import {
   where
 } from "https://www.gstatic.com/firebasejs/11.7.3/firebase-firestore.js";
 
-import { createBoardMenuEditor } from "./board-menu-editor.js?v=inline-tree1";
-import { changeBoardCategory, isCustomCategory, isMenuDivider, mergeBoardMenuItems, loadBoardCategories } from "./board-categories.js?v=inline-tree1";
+import { createBoardMenuEditor } from "./board-menu-editor.js?v=inline-drag2";
+import { changeBoardCategory, isCustomCategory, isMenuDivider, mergeBoardMenuItems, loadBoardCategories } from "./board-categories.js?v=inline-drag2";
 
 const firebaseConfig = {
   apiKey: "AIzaSyC6fYLWkH9oSr7f-H4QNHUuN7Y2bFOvgQ8",

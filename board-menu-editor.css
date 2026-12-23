@@ -91,3 +91,4 @@ html:has(.board-menu-editor[open]){overflow:hidden}
 .board-inline-editor.bmi-direct .drop-after{box-shadow:0 2px #b5a17c!important}
 html body.desktop-board[data-board="infoboard"] .board-menu-panel .board-menu-heading{border:0!important;box-shadow:none!important;padding-bottom:0!important}
 html body.desktop-board[data-board="infoboard"] .board-menu-panel .board-menu-heading::after{display:none!important}
+.board-inline-editor.bmi-direct .bmi-row>.bmi-name{font-size:12px!important;color:inherit!important;padding:10px 2px!important;border:0!important;border-radius:0!important;background:transparent!important;text-align:left!important}

@@ -64,3 +64,30 @@ html:has(.board-menu-editor[open]){overflow:hidden}
 .board-inline-editor .bmi-tools{position:sticky;bottom:0;background:#fafaf7;padding:10px 0;border-top:1px solid #ddd}
 .board-inline-editor .bmi-tools button:nth-child(2){background:#222!important;color:white!important}
 .board-inline-editor .bmi-tools button:nth-child(3){background:#fff!important;color:#333!important}
+/* The administrator edits the same menu directly; there is no separate edit mode. */
+.board-menu-panel .board-menu-heading{border-bottom:0!important;margin-bottom:12px!important;padding-bottom:0!important}
+.board-menu-panel .board-menu-divider{display:none!important}
+.board-inline-editor.bmi-direct .bmi-list{gap:5px}
+.board-inline-editor.bmi-direct .bmi-row{display:flex!important;flex-wrap:nowrap!important;align-items:center;gap:3px;min-height:48px;padding:2px 0!important;border:0!important;box-shadow:none}
+.board-inline-editor.bmi-direct .bmi-row.bmi-child{margin-left:12px;padding-left:5px!important;border:0!important}
+.board-inline-editor.bmi-direct .bmi-current{background:#191919;border-radius:11px;color:#fff}
+.board-inline-editor.bmi-direct button{font-family:inherit!important;font-weight:400!important;box-shadow:none!important}
+.board-inline-editor.bmi-direct .bmi-name{flex:1;min-width:0;white-space:normal;overflow-wrap:anywhere;text-align:left;padding:10px 2px!important;border:0!important;border-radius:0!important;background:transparent!important;color:inherit!important;font-size:12px!important}
+.board-inline-editor.bmi-direct .bmi-current .bmi-name{font-weight:700!important}
+.board-inline-editor.bmi-direct .board-menu-drag-handle{flex:none;min-width:14px;width:14px!important;padding:0!important;font-size:17px!important;color:#aaa!important}
+.board-inline-editor.bmi-direct .bmi-current .board-menu-drag-handle{color:#bbb!important}
+.board-inline-editor.bmi-direct .bmi-direct-actions{display:flex;flex:none;align-items:center;gap:2px;padding-right:3px}
+.board-inline-editor.bmi-direct .bmi-direct-actions button{min-height:28px!important;min-width:0;padding:2px!important;border:0!important;background:transparent!important;color:#8a8171!important;font-size:10px!important;white-space:nowrap}
+.board-inline-editor.bmi-direct .bmi-current .bmi-direct-actions button{color:#ddd!important}
+.board-inline-editor.bmi-direct input{flex:1!important;min-width:0!important;width:0!important;padding:8px 2px!important;font-size:12px!important;color:#222;background:#fff!important}
+.board-inline-editor.bmi-direct .bmi-direct-tools{display:flex;margin-top:12px;padding:0;border:0}
+.board-inline-editor.bmi-direct .bmi-direct-tools button{width:100%!important;padding:8px!important;border:0!important;background:transparent!important;color:#777!important;font-size:12px!important}
+.board-inline-editor.bmi-direct>p{font-size:11px;margin:4px 0;min-height:0}
+.board-inline-editor.bmi-direct .bmi-deleted{margin-top:8px;font-size:10px;color:#888}
+.board-inline-editor.bmi-direct .bmi-deleted[hidden]{display:none!important}
+.board-inline-editor.bmi-direct .bmi-restore-row{display:flex;gap:6px;align-items:center;justify-content:space-between;padding:4px 0}
+.board-inline-editor.bmi-direct .bmi-restore-row button{font-size:10px!important;border:0!important}
+.board-inline-editor.bmi-direct .drop-before{box-shadow:0 -2px #b5a17c!important}
+.board-inline-editor.bmi-direct .drop-after{box-shadow:0 2px #b5a17c!important}
+html body.desktop-board[data-board="infoboard"] .board-menu-panel .board-menu-heading{border:0!important;box-shadow:none!important;padding-bottom:0!important}
+html body.desktop-board[data-board="infoboard"] .board-menu-panel .board-menu-heading::after{display:none!important}

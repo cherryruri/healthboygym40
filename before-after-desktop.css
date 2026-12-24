@@ -1,0 +1,12 @@
+/* The dedicated comparison page starts with member cards on desktop. */
+@media(min-width:769px){
+ html body.before-after-board.before-after-board.before-after-board.before-after-board{background:#050505!important;color:#fff!important;overflow-x:hidden!important;height:auto!important}
+ html body.before-after-board.before-after-board.before-after-board.before-after-board :is(.board-desktop-banner,.board-banner-admin,.desktop-community-hero,.mall-carousel,.mall-stories,.board-toolbar,.feed-portal,.feed-results-heading,.board-section-index,#noticeList){display:none!important}
+ html body.before-after-board.before-after-board.before-after-board.before-after-board .board-page{height:auto!important;min-height:calc(100dvh - 78px)!important;padding:116px 32px 60px!important;margin:0 auto!important;background:#050505!important;overflow:visible!important;box-sizing:border-box}
+ html body.before-after-board.before-after-board.before-after-board.before-after-board :is(.board-layout,.board-main,.board-content-shell,.board-table,#postList){display:block!important;position:static!important;opacity:1!important;visibility:visible!important;transform:none!important;height:auto!important;max-height:none!important;overflow:visible!important;background:transparent!important;box-shadow:none!important;border:0!important;padding:0!important;min-height:0!important}
+ html body.before-after-board.before-after-board.before-after-board.before-after-board .board-content-shell{width:min(100%,1000px)!important;max-width:1000px!important;margin:0 auto!important}
+ html body.before-after-board.before-after-board.before-after-board.before-after-board .board-header{display:block!important;padding:0!important;margin:0 0 30px!important;background:none!important;border:0!important}
+ html body.before-after-board.before-after-board.before-after-board.before-after-board .board-header h1{color:#fff!important;font-size:32px!important;line-height:1.4!important;margin:0!important;text-align:left!important}
+ html body.before-after-board.before-after-board.before-after-board.before-after-board .ba-results-section{margin:0 auto 40px!important}
+ html body.before-after-board.before-after-board.before-after-board.before-after-board .board-empty{color:#bbb!important;background:none!important}
+}

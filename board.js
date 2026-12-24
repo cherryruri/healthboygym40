@@ -87,7 +87,7 @@ let selectedFeed=feedDefinitions.some(feed=>feed.id===boardParams.get('feed'))?b
 if(beforeAfterPage)selectedFeed='before_after';else if(selectedFeed==='before_after'){selectedFeed=null;const clean=new URL(location.href);clean.searchParams.delete('feed');history.replaceState(null,'',clean);}
 let feedPortal=null;
 let comparisonManager=null;
-function isFeedPortalMode(){return currentBoard==='free'&&matchMedia('(min-width:769px)').matches;}
+function isFeedPortalMode(){return !beforeAfterPage&&currentBoard==='free'&&matchMedia('(min-width:769px)').matches;}
 function syncFeedPortal(){
  const enabled=isFeedPortalMode();document.body.classList.toggle('feed-portal-mode',enabled);document.body.classList.remove('feed-results-closed');
  if(enabled&&!feedPortal)feedPortal=createFeedPortal({db,toolbar:document.querySelector('.board-toolbar'),onSelect:id=>{selectedFeed=id;currentPage=1;if(boardSearch)boardSearch.value='';const url=new URL(location.href);if(id)url.searchParams.set('feed',id);else url.searchParams.delete('feed');history.replaceState(null,'',url);renderPage(1);},onWrite:id=>{location.href='editor.html?board=free&feed='+id;}});

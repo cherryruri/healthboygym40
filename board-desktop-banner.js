@@ -4,7 +4,7 @@ import {boardBannerFingerprint,defaultBoardBanners,validateBoardBanners,bannerTe
 
 const media=matchMedia('(min-width:769px)');
 const params=new URLSearchParams(location.search);
-const eligible=!['infoboard','request','teen'].includes(params.get('board'))&&params.get('category')!=='request';
+const eligible=!location.pathname.endsWith('/before-after.html')&&!['infoboard','request','teen'].includes(params.get('board'))&&params.get('category')!=='request';
 if(eligible){
   let started=false,hero,adminRow,manager,slides=[],active=0,timer=null,paused=matchMedia('(prefers-reduced-motion:reduce)').matches,hover=false;
   const setting=doc(db,'siteSettings','boardDesktopBanners');

@@ -1,4 +1,5 @@
-import {normalizePromotionAction} from './promotion-actions.js?v=gift1';
+import {resolvePromotionAssets} from './promotion-assets.js?v=gif2';
+import {normalizePromotionAction} from './promotion-actions.js?v=gif2';
 import { collection, doc, getDoc, getDocs } from "https://www.gstatic.com/firebasejs/11.7.3/firebase-firestore.js";
 import { db } from "./firebase-index.js?v=verified-admin-menu";
 
@@ -35,10 +36,10 @@ export async function loadPromotions({activeOnly=false}={}) {
     const data = item.data();
     promotions.set(item.id, { ...data, id: item.id, url: bookingUrl(data.url) });
   }
-  return Promise.all([...promotions.values()].filter(popup => !popup.historyHidden && (!activeOnly || !popup.archived)).map(async popup => ({
-    ...popup,
-    action: normalizePromotionAction((await getDoc(promotionActionRef(popup.id))).data()),
-    buttonLabel: typeof labels[popup.id] === "string" && labels[popup.id].trim()
-      ? labels[popup.id].trim().slice(0, 30) : defaultButtonLabel
-  })));
+  return Promise.all([...promotions.values()].filter(popup => !popup.historyHidden && (!activeOnly || !popup.archived)).map(async popup => {
+    let assets={action:{type:'link'},coverGif:''};
+    try{assets=await resolvePromotionAssets((await getDoc(promotionActionRef(popup.id))).data(),async key=>(await getDoc(doc(db,'siteSettings',key))).data()?.data||'');}catch(error){console.warn('팝업 첨부 파일을 불러오지 못했습니다.',error);}
+    return {...popup,posterImage:popup.image,coverGif:assets.coverGif,image:assets.coverGif||popup.image,action:assets.action,
+    buttonLabel:typeof labels[popup.id]==='string'&&labels[popup.id].trim()?labels[popup.id].trim().slice(0,30):defaultButtonLabel};
+  }));
 }

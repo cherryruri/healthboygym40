@@ -9,9 +9,9 @@
   <link rel="stylesheet" href="traffic.css?v=popup-manager">
   <script defer src="site-header.js?v=20261112-talk"></script>
   <script defer src="site-menu.js?v=popup-manager"></script>
-  <script type="module" src="popup-manager.js?v=gift1"></script>
-  <link rel="stylesheet" href="popup-manager.css?v=gift1">
-<link rel="stylesheet" href="promotion-result.css?v=gift1" data-promotion-result-css>
+  <script type="module" src="popup-manager.js?v=gif2"></script>
+  <link rel="stylesheet" href="popup-manager.css?v=gif2">
+<link rel="stylesheet" href="promotion-result.css?v=gif2" data-promotion-result-css>
 </head>
 <body class="loaded">
 <header id="site-header">
@@ -55,8 +55,8 @@
         </div>
         <div id="popup-result-fields" hidden>
           <label for="popup-result-file">버튼을 누르면 보여줄 이미지</label>
-          <input id="popup-result-file" type="file" accept="image/png,image/jpeg,image/webp">
-          <p class="traffic-note">PNG, JPG, WEBP · 최대 20MB. 투명 PNG도 사용할 수 있어요.</p>
+          <input id="popup-result-file" type="file" accept="image/png,image/jpeg,image/webp,image/gif">
+          <p class="traffic-note">PNG, JPG, WEBP, GIF · 최대 20MB. 투명 PNG도 사용할 수 있어요.</p>
           <label for="popup-result-message">결과 문구</label>
           <input id="popup-result-message" maxlength="120" placeholder="예: 복 받았습니다!">
           <p id="popup-result-filename" class="traffic-note"></p>
@@ -64,14 +64,14 @@
           <button type="button" id="preview-result">버튼 결과 미리보기</button>
         </div>
         <label for="popup-image">팝업 대표 이미지</label>
-        <input id="popup-image" type="file" accept="image/png,image/jpeg,image/webp">
+        <input id="popup-image" type="file" accept="image/png,image/jpeg,image/webp,image/gif">
         <p class="traffic-note">PC에서는 최대 3개, 모바일에서는 하나씩 표시됩니다. 대표 이미지 아래에 버튼이 표시됩니다.</p>
         <img id="popup-preview" alt="팝업 이미지 미리보기" hidden>
         <div class="popup-manager-actions">
           <button type="submit">저장</button>
           <button type="button" id="cancel-edit" hidden>수정 취소</button>
         </div>
-      </form>
+      <p>GIF는 원본 움직임을 유지합니다. 파일당 5MB, 대표·결과 GIF 합계 6MB 이하로 첨부해 주세요.</p></form>
       <section class="traffic-card" aria-labelledby="published-title">
         <h2 id="published-title">게시 중인 팝업</h2>
         <div id="popup-list"></div>

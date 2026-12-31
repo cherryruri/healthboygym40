@@ -1,8 +1,9 @@
-import {normalizePromotionAction,encodePromotionResult,createPromotionResultViewer,fallbackPromotionUrl} from './promotion-actions.js?v=gift1';
+import {serializePromotionAssets} from './promotion-assets.js?v=gif2';
+import {normalizePromotionAction,encodePromotionResult,createPromotionResultViewer,fallbackPromotionUrl} from './promotion-actions.js?v=gif2';
 import { doc, writeBatch } from "https://www.gstatic.com/firebasejs/11.7.3/firebase-firestore.js";
 import { db } from "./firebase-index.js?v=verified-admin-menu";
 import { authReady } from "./firebase-index.js?v=verified-admin-menu";
-import { bookingUrl, loadPromotions, promotionCollection, promotionButtonSettings, defaultButtonLabel, promotionActionRef } from "./promotions.js?v=gift1";
+import { bookingUrl, loadPromotions, promotionCollection, promotionButtonSettings, defaultButtonLabel, promotionActionRef } from "./promotions.js?v=gif2";
 
 const access = document.querySelector("#access");
 const manager = document.querySelector("#manager");
@@ -135,12 +136,15 @@ async function save(id, data, message) {
   access.textContent = "저장 중…";
   status.textContent = "";
   try {
-    const { buttonLabel, action, ...fields } = await data;
+    const { buttonLabel, action, coverGif, posterImage, ...fields } = await data;
+    if(posterImage)fields.image=posterImage;
+    const assets=serializePromotionAssets(action,coverGif,id);
     const resultAction=normalizePromotionAction(action);
     const batch = writeBatch(db);
     batch.set(doc(promotionCollection, id), fields);
     batch.set(promotionButtonSettings, { [id]: buttonLabel || defaultButtonLabel }, { merge: true });
-    batch.set(promotionActionRef(id),resultAction);
+    batch.set(promotionActionRef(id),assets.metadata);
+    for(const chunk of assets.chunks)batch.set(doc(db,'siteSettings',chunk.key),{data:chunk.data});
     await batch.commit();
     resetForm();
     try {
@@ -175,7 +179,8 @@ form.addEventListener("submit", event => {
     action: isImage ? normalizePromotionAction({type:'image',image:resultFile.files[0]?await encodePromotionResult(resultFile.files[0]):popup?.action?.image,message:resultMessage.value,fileName:resultFile.files[0]?.name||popup?.action?.fileName}) : {type:'link'},
     title, url: link, buttonLabel: buttonName.value.trim() || (isImage ? '복 받기' : defaultButtonLabel),
     archived: Boolean(popup?.archived),
-    image: upload ? await encodeImage(upload) : popup.image,
+    image: upload ? await encodeImage(upload) : (popup.posterImage||popup.image),
+    coverGif:upload?(upload.type==='image/gif'?await encodePromotionResult(upload):''):(popup.coverGif||''),
     theme: upload ? "" : popup.theme
   }))();
   void save(popup?.id || "promo-" + crypto.randomUUID(), data, popup?.archived ? "지난 팝업 정보를 수정했습니다." : "팝업을 게시했습니다.");

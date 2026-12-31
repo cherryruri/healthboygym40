@@ -4,14 +4,20 @@ export function normalizePromotionAction(value) {
   if (!value || value.type === 'link') return {type:'link'};
   if (value.type !== 'image') throw Error('버튼 동작을 다시 선택해 주세요.');
   const image = String(value.image || '');
-  if (image.length > MAX_RESULT_IMAGE || !/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/]+={0,2}$/.test(image)) throw Error('버튼을 누르면 보여줄 이미지를 첨부해 주세요.');
+  if (image.length > (image.startsWith('data:image/gif;')?7*1024*1024:MAX_RESULT_IMAGE) || !/^data:image\/(png|jpeg|webp|gif);base64,[A-Za-z0-9+/]+={0,2}$/.test(image)) throw Error('버튼을 누르면 보여줄 이미지를 첨부해 주세요.');
   return {type:'image',image,message:String(value.message||'').trim().slice(0,120),fileName:String(value.fileName||'').slice(0,120)};
 }
 export function promotionHasAction(item) {
   return item.action?.type === 'image' ? Boolean(item.action.image) : Boolean(item.url);
 }
 export async function encodePromotionResult(upload) {
-  if (!['image/png','image/jpeg','image/webp'].includes(upload?.type)) throw Error('PNG, JPG, WEBP 이미지를 선택해 주세요.');
+  if(upload?.type==='image/gif'){
+    if(upload.size>5*1024*1024)throw Error('GIF는 5MB 이하로 첨부해 주세요.');
+    const signature=new TextDecoder().decode(await upload.slice(0,6).arrayBuffer());
+    if(!['GIF87a','GIF89a'].includes(signature))throw Error('올바른 GIF 파일을 선택해 주세요.');
+    return await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=()=>reject(Error('GIF를 읽지 못했어요.'));reader.readAsDataURL(upload);});
+  }
+  if (!['image/png','image/jpeg','image/webp'].includes(upload?.type)) throw Error('PNG, JPG, WEBP, GIF 이미지를 선택해 주세요.');
   if (upload.size > 20*1024*1024) throw Error('20MB 이하의 이미지를 선택해 주세요.');
   const source=URL.createObjectURL(upload);
   try {
@@ -32,7 +38,7 @@ export async function encodePromotionResult(upload) {
 }
 export function createPromotionResultViewer() {
   if(!document.querySelector('[data-promotion-result-css]')){
-    const css=document.createElement('link');css.rel='stylesheet';css.href=new URL('./promotion-result.css?v=gift1',import.meta.url).href;css.dataset.promotionResultCss='';document.head.append(css);
+    const css=document.createElement('link');css.rel='stylesheet';css.href=new URL('./promotion-result.css?v=gif2',import.meta.url).href;css.dataset.promotionResultCss='';document.head.append(css);
   }
   const dialog=document.createElement('dialog');dialog.className='promotion-result';dialog.setAttribute('aria-label','이벤트 결과');
   const close=document.createElement('button');close.type='button';close.className='promotion-result-close';close.textContent='×';close.setAttribute('aria-label','이벤트 결과 닫기');

@@ -1,8 +1,8 @@
-import {promotionHasAction,createPromotionResultViewer} from './promotion-actions.js?v=gift1';
+import {promotionHasAction,createPromotionResultViewer} from './promotion-actions.js?v=gif2';
 import { authReady } from "./firebase-index.js?v=verified-admin-menu";
 import { recordTraffic, todayInSeoul } from "./site-traffic.js?v=verified-admin-menu";
 
-import { loadPromotions } from "./promotions.js?v=gift1";
+import { loadPromotions } from "./promotions.js?v=gif2";
 
 (async () => {
   const hero = document.querySelector('#hbChapter1');

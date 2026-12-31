@@ -18,3 +18,11 @@
 .popup-view-tabs a{padding:11px 16px;border:1px solid #454247;border-radius:10px;text-decoration:none;color:inherit}
 .popup-view-tabs a[aria-current=page]{background:#ffab65;color:#171411;border-color:#ffab65;font-weight:700}
 .popup-manager-layout:has(#popup-form[hidden]){grid-template-columns:1fr}
+
+.popup-manager select{width:100%;min-height:44px;padding:9px 12px;border:1px solid #565358;border-radius:8px;background:#131313;color:inherit;font:inherit}
+#popup-link-fields[hidden],#popup-result-fields[hidden],#popup-result-preview[hidden],#popup-preview[hidden]{display:none!important}
+#popup-result-fields{margin-top:16px;padding:4px 16px 16px;border:1px solid #73634c;border-radius:12px;background:#201b17}
+#popup-result-preview{display:block;max-width:100%;max-height:300px;object-fit:contain;margin:14px auto;background:repeating-conic-gradient(#eee 0 25%,#fff 0 50%) 50%/20px 20px;border-radius:8px}
+#preview-result{margin-top:10px}
+
+.popup-action-kind{display:block;margin-top:5px;font-size:11px;color:#b8ac9b;font-weight:400}

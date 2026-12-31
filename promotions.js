@@ -1,3 +1,4 @@
+import {normalizePromotionAction} from './promotion-actions.js?v=gift1';
 import { collection, doc, getDoc, getDocs } from "https://www.gstatic.com/firebasejs/11.7.3/firebase-firestore.js";
 import { db } from "./firebase-index.js?v=verified-admin-menu";
 
@@ -12,6 +13,7 @@ const defaults = [
 
 export const promotionCollection = collection(db, "homePromotions");
 export const promotionButtonSettings = doc(db, "siteSettings", "homePromotionButtons");
+export const promotionActionRef = id => doc(db, 'siteSettings', 'homePromotionAction_' + id);
 export const defaultButtonLabel = "지금 바로 예약하기";
 
 export function bookingUrl(value) {
@@ -22,7 +24,7 @@ export function bookingUrl(value) {
   return "";
 }
 
-export async function loadPromotions() {
+export async function loadPromotions({activeOnly=false}={}) {
   const [snapshot, buttonSettings] = await Promise.all([
     getDocs(promotionCollection), getDoc(promotionButtonSettings)
   ]);
@@ -33,9 +35,10 @@ export async function loadPromotions() {
     const data = item.data();
     promotions.set(item.id, { ...data, id: item.id, url: bookingUrl(data.url) });
   }
-  return [...promotions.values()].filter(popup => !popup.historyHidden).map(popup => ({
+  return Promise.all([...promotions.values()].filter(popup => !popup.historyHidden && (!activeOnly || !popup.archived)).map(async popup => ({
     ...popup,
+    action: normalizePromotionAction((await getDoc(promotionActionRef(popup.id))).data()),
     buttonLabel: typeof labels[popup.id] === "string" && labels[popup.id].trim()
       ? labels[popup.id].trim().slice(0, 30) : defaultButtonLabel
-  }));
+  })));
 }
